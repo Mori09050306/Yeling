@@ -1659,6 +1659,20 @@
 
      <!-- 主屏幕应用：顶部昵称、签名和右侧两个图标向下移动 -->
   <style>
+    @media (prefers-reduced-motion: reduce) {
+      .cs-dialog,
+      .cs-dialog *,
+      .cs-dialog *::before,
+      .cs-dialog *::after,
+      .cs-toast {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <!-- 主屏幕应用：昵称、签名和右侧两个图标整体下移 -->
+  <style>
     @media (display-mode: standalone) {
       .header {
         --header-content-offset: 12px;
