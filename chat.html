@@ -478,6 +478,16 @@
       stroke-width: 1.1;
     }
 
+    /* 首页同步过来的头像图片 */
+.conversation .avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+
     .avatar-other {
       color: rgba(255, 255, 255, .91);
       background: linear-gradient(145deg, #b4b1b8, #88858e);
@@ -1657,9 +1667,7 @@
       }
     }
 
-     <!-- 主屏幕应用：顶部昵称、签名和右侧两个图标向下移动 -->
-  <style>
-    @media (prefers-reduced-motion: reduce) {
+      @media (prefers-reduced-motion: reduce) {
       .cs-dialog,
       .cs-dialog *,
       .cs-dialog *::before,
@@ -2757,64 +2765,190 @@
   
   <script>
 (() => {
-  const params = new URLSearchParams(window.location.search);
-  const loverId = params.get('id');
+  "use strict";
 
-  let lovers = [];
+  const loverId = new URLSearchParams(window.location.search).get("id");
 
-  try {
-    lovers = JSON.parse(localStorage.getItem('lovers')) || [];
-  } catch (error) {
-    lovers = [];
+  const backButton = document.querySelector(".back");
+  const nickname = document.querySelector(".nickname");
+  const device = document.querySelector(".device");
+
+  // 记录各头像容器正在展示的图片，避免重复加载。
+  const avatarSources = new WeakMap();
+
+  let currentLoverExists = false;
+
+  function readStoredJSON(key, fallback) {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
   }
 
-  const lover = lovers.find(item => item && item.id === loverId);
+  function showDefaultAvatar(container, isSelf) {
+    const svg = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
+    svg.setAttribute("class", "icon");
 
-  const backButton = document.querySelector('.back');
-  const nickname = document.querySelector('.nickname');
-  const device = document.querySelector('.device');
+    const use = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "use"
+    );
+    use.setAttribute(
+      "href",
+      isSelf ? "#icon-person-alt" : "#icon-person"
+    );
 
-  if (!loverId || !lover) {
-    document.title = '未找到爱人';
-
-    if (nickname) {
-      nickname.textContent = '未找到爱人';
-    }
-
-    if (device) {
-      device.setAttribute('aria-label', '未找到爱人');
-    }
-
-    if (backButton) {
-      backButton.setAttribute('aria-label', '返回首页');
-      backButton.addEventListener('click', () => {
-        window.location.assign('./index.html');
-      });
-    }
-
-    return;
+    svg.appendChild(use);
+    container.replaceChildren(svg);
   }
 
-  // 只修改页面标题和顶部昵称，不修改聊天区域中的静态示例内容
-  document.title = `${lover.name} - 聊天`;
+  function updateAvatar(container, source, isSelf) {
+    const avatarURL = typeof source === "string" ? source.trim() : "";
 
-  if (nickname) {
-    nickname.textContent = lover.name || 'TA';
+    // 图片未变化时，不反复替换头像。
+    if (avatarSources.get(container) === avatarURL) return;
+
+    avatarSources.set(container, avatarURL);
+
+    if (!avatarURL) {
+      showDefaultAvatar(container, isSelf);
+      return;
+    }
+
+    const image = document.createElement("img");
+    image.alt = "";
+    image.draggable = false;
+
+    image.addEventListener("error", () => {
+      // 只处理仍然显示在当前容器里的这张图片，
+      // 避免旧图片加载失败时覆盖刚更新的新头像。
+      if (image.parentNode !== container) return;
+
+      showDefaultAvatar(container, isSelf);
+      avatarSources.delete(container);
+    }, { once: true });
+
+    container.replaceChildren(image);
+    image.src = avatarURL;
   }
 
-  if (device) {
-    device.setAttribute('aria-label', `与${lover.name || 'TA'}的聊天`);
+  function syncProfileAndAvatars() {
+    let lover = null;
+    let user = null;
+    let loverReadFailed = false;
+
+    // 每次同步都从首页使用的同一份存储中读取最新资料。
+    try {
+      const lovers = readStoredJSON("lovers", []);
+
+      if (!Array.isArray(lovers)) {
+        throw new Error("爱人列表格式不正确");
+      }
+
+      lover = loverId
+        ? lovers.find(item => item && item.id === loverId) || null
+        : null;
+    } catch (error) {
+      loverReadFailed = true;
+      console.error("无法读取爱人资料", error);
+    }
+
+    try {
+      user = readStoredJSON("userData", { name: "我", avatar: "" });
+
+      if (!user || typeof user !== "object" || Array.isArray(user)) {
+        throw new Error("个人资料格式不正确");
+      }
+    } catch (error) {
+      user = null;
+      console.error("无法读取个人资料", error);
+    }
+
+    currentLoverExists = Boolean(lover);
+
+    if (lover) {
+      const name = lover.name || "TA";
+
+      document.title = `${name} - 聊天`;
+
+      if (nickname) nickname.textContent = name;
+      if (device) {
+        device.setAttribute("aria-label", `与${name}的聊天`);
+      }
+      if (backButton) {
+        backButton.setAttribute("aria-label", "返回个人主页");
+      }
+    } else {
+      const message = loverReadFailed ? "资料读取失败" : "未找到爱人";
+
+      document.title = message;
+
+      if (nickname) nickname.textContent = message;
+      if (device) device.setAttribute("aria-label", message);
+      if (backButton) {
+        backButton.setAttribute("aria-label", "返回首页");
+      }
+    }
+
+    // 左侧：只使用 URL 中这个 ID 对应的爱人头像。
+    // 找不到该爱人时显示默认图标，不使用其他爱人的资料。
+    document.querySelectorAll(
+      ".conversation .avatar-other"
+    ).forEach(container => {
+      updateAvatar(container, lover ? lover.avatar : "", false);
+    });
+
+    // 右侧：所有聊天页统一使用首页保存的自己的头像。
+    document.querySelectorAll(
+      ".conversation .avatar-self"
+    ).forEach(container => {
+      updateAvatar(container, user ? user.avatar : "", true);
+    });
   }
 
   if (backButton) {
-    backButton.setAttribute('aria-label', '返回个人主页');
+    backButton.addEventListener("click", () => {
+      if (!currentLoverExists) {
+        window.location.assign("./index.html");
+        return;
+      }
 
-    backButton.addEventListener('click', () => {
-      const target = new URL('./lover-home.html', window.location.href);
-      target.searchParams.set('id', loverId);
+      const target = new URL("./lover-home.html", window.location.href);
+      target.searchParams.set("id", loverId);
       window.location.assign(target.href);
     });
   }
+
+  // 首次进入聊天页面。
+  syncProfileAndAvatars();
+
+  // 包含通过浏览器前进、后退，从页面缓存恢复的情况。
+  window.addEventListener("pageshow", syncProfileAndAvatars);
+
+  // 从后台切回主屏幕应用或当前标签页。
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncProfileAndAvatars();
+    }
+  });
+
+  // 浏览器窗口重新获得焦点。
+  window.addEventListener("focus", syncProfileAndAvatars);
+
+  // 同一存储环境的其他页面修改首页资料时同步。
+  window.addEventListener("storage", event => {
+    if (
+      event.storageArea === localStorage &&
+      (
+        event.key === "lovers" ||
+        event.key === "userData" ||
+        event.key === null
+      )
+    ) {
+      syncProfileAndAvatars();
+    }
+  });
 })();
 </script>
 </body>
