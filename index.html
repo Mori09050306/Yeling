@@ -200,14 +200,14 @@
             color: var(--ink-3);
         }
 
-        .contacts-wrap { padding: 0 10px; } 
+        .contacts-wrap { padding: 0 12px; } 
 
         .contact-card {
             display: flex;
             align-items: center;
-            padding: 18px 16px;
+            padding: 20px 16px; /* 上下内边距从 18px 增加到 20px，卡片会变高一点 */
             margin-bottom: 12px;
-            border-radius: 18px; /* 稍微增加一点圆角，看起来更协调 */
+            border-radius: 18px;
             cursor: pointer;
             transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
                         box-shadow 0.4s ease;
@@ -215,11 +215,17 @@
             color: inherit;
             position: relative;
             overflow: hidden;
-            
-            /* ===== 新增：整体放大逻辑 ===== */
+            /* 删掉 scale，使用真实宽度 */
             width: 100%; 
-            transform: scale(1.04); /* 放大 4%，数值越大卡片越宽 */
-            transform-origin: center center; /* 中心为基准放大 */
+            transform: none; 
+        }
+
+        .contact-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+        .contact-card:active {
+            transform: translateY(-2px) scale(1.005);
         }
 
         .contact-card:hover {
@@ -265,24 +271,24 @@
     filter: drop-shadow(0 0 3px rgba(255,255,255,0.9)) drop-shadow(0 0 6px rgba(168,200,232,0.5));
 }
         .sf1 {
-            width: 110px;
-            height: 110px;
-            top: -40px;
+            width: 130px;
+            height: 130px;
+            top: -45px;
             right: -30px;
             transform: rotate(15deg);
             animation: spinSlow 60s linear infinite;
         }
         .sf2 {
-            width: 85px;
-            height: 85px;
+            width: 100px;
+            height: 100px;
             bottom: -25px;
             left: 0;
             transform: rotate(-25deg);
             animation: spinSlow 60s linear infinite;
         }
         .sf3 {
-            width: 60px;
-            height: 60px;
+            width: 75px;
+            height: 75px;
             top: 20%;
             left: -15px;
             transform: rotate(45deg);
@@ -335,7 +341,7 @@
     bottom: -5px;
     left: 0;
     width: 200%;
-    height: 60px;
+    height: 80px;
     opacity: 0.5;
     filter: drop-shadow(0 0 2px rgba(255,255,255,0.8));
     animation: waveMove 12s linear infinite;
@@ -375,13 +381,13 @@
             position: relative;
             flex-shrink: 0;
             margin-right: 14px;
-            width: 54px;
-            height: 54px;
+            width: 60px;
+            height: 60px;
             z-index: 2;
         }
         .c-avatar {
-            width: 54px;
-            height: 54px;
+            width: 60px;
+            height: 60px;
             border-radius: 50%;
             overflow: hidden;
             display: flex;
@@ -429,14 +435,14 @@
 
         .c-name {
             font-family: Georgia, serif;
-            font-size: 18px;
+            font-size: 20px;
             font-weight: normal;
             color: #111;
             letter-spacing: 0.5px;
         }
 
         .status-text {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 400;
             letter-spacing: 1px;
             white-space: nowrap;
@@ -522,7 +528,7 @@
 
         .c-preview {
             font-family: var(--serif);
-            font-size: 12px;
+            font-size: 14px;
             font-style: italic;
             color: #999;
             white-space: nowrap;
