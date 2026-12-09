@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>私信 · Private</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #F7F5F2;
+            --ink: #1A1A1A;
+            --ink-2: #555;
+            --ink-3: #999;
+            --ink-4: #C8C4BE;
+            --line: rgba(0,0,0,0.07);
+            --serif: 'Noto Serif SC', "STSong", "SimSun", serif;
+            
+            --status-online: #5BA65B;
+            --status-miss: #D4607A;
+            --status-seek: #B8860B;
+            --status-busy: #C47B2B;
+            --status-rest: #7A93A8;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        .clock-bar {
+            padding: 16px 24px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+       .clock-time {
+            font-family: Georgia, 'Cormorant Garamond', 'Noto Serif SC', serif;
+            font-size: 18px;
+            font-weight: 400;
+            color: #84817C;
+            letter-spacing: 0.04em;
+            font-variant-numeric: tabular-nums;
+        }
+        .clock-date {
+            font-size: 11px;
+            color: var(--ink-4);
+            letter-spacing: 1px;
+        }
+
+     
+        /* 问候语样式  */
+        .greeting {
+            padding: 0 24px;
+            margin: 10px 0 0;
+            font-size: 12px;
+            color: #A9A9A9;
+            letter-spacing: .12em;
+            font-family: var(--serif);
+        }
+        .greeting::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 1px;
+            background: #CFCFCF;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .profile-section {
+            padding: 8px 24px 28px;
+            border-bottom: 0.5px solid var(--line);
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .profile-name {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 54px;
+            font-weight: 300;
+            line-height: 1;
+            color: var(--ink);
+            letter-spacing: -1px;
+        }
+
+        .avatar-frame {
+            position: relative;
+            flex-shrink: 0;
+            margin-left: 16px;
+            margin-bottom: 4px;
+        }
+        .avatar-outer {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--ink-4) 0%, transparent 50%, var(--ink-4) 100%);
+            position: relative;
+        }
+        .avatar-outer::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 0.5px dashed var(--ink-4);
+            animation: spin 20s linear infinite;
+        }
+        .avatar-outer::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 0.5px solid rgba(0,0,0,0.05);
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #E8E4DF, #D4CFC9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .avatar-placeholder {
+            width: 44px;
+            height: 44px;
+            opacity: 0.35;
+        }
+
+        .profile-signature {
+            font-family: var(--serif);
+            font-size: 13px;
+            color: var(--ink-2);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-style: italic;
+            letter-spacing: 0.3px;
+        }
+
+        /* 分割线间距缩小 */
+        .ornament-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 24px;
+            margin: 16px 0 14px;
+        }
+        .ornament-line::before,
+        .ornament-line::after {
+            content: '';
+            flex: 1;
+            height: 0.5px;
+            background: var(--line);
+        }
+        .ornament-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--ink-4);
+        }
+
+        .section-head {
+            padding: 18px 24px 10px;
+        }
+        .section-label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--ink-3);
+        }
+
+        .contacts-wrap { padding: 0 16px; }
+
+        .contact-card {
+            display: flex;
+            align-items: center;
+            padding: 18px 16px;
+            margin-bottom: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
+                        box-shadow 0.4s ease;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        .contact-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+        .contact-card:active {
+            transform: translateY(-2px) scale(1.005);
+        }
+
+        /* 冬落卡片 */
+        .c-card-a {
+            background: linear-gradient(135deg,
+                rgba(168,200,232,0.09) 0%,
+                rgba(168,200,232,0.16) 100%);
+            border: 0.5px solid rgba(168,200,232,0.32);
+        }
+
+       /* 潮汐卡片 */
+        .c-card-b {
+            background: linear-gradient(135deg,
+                rgba(168,200,232,0.12) 0%,
+                rgba(232,180,200,0.14) 50%,
+                rgba(212,165,184,0.12) 100%);
+            border: 0.5px solid rgba(200,170,190,0.28);
+        }
+
+        /* 雪花层  */
+        .snowflake-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: 0.7;
+        }
+        .snowflake {
+    position: absolute;
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.9)) drop-shadow(0 0 6px rgba(168,200,232,0.5));
+}
+        .sf1 {
+            width: 110px;
+            height: 110px;
+            top: -40px;
+            right: -30px;
+            transform: rotate(15deg);
+            animation: spinSlow 60s linear infinite;
+        }
+        .sf2 {
+            width: 85px;
+            height: 85px;
+            bottom: -25px;
+            left: 0;
+            transform: rotate(-25deg);
+            animation: spinSlow 60s linear infinite;
+        }
+        .sf3 {
+            width: 60px;
+            height: 60px;
+            top: 20%;
+            left: -15px;
+            transform: rotate(45deg);
+            animation: spinSlow 60s linear infinite;
+        }
+        /* 缓慢顺时针旋转（与上一版一致：匀速、60s 一圈） */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+       /* 右侧雪花飘落光点 */
+        .snow-dots {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 55%;      /* 只覆盖右侧区域，对应 sf1 所在的右上角 */
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .snow-dots .dot {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px #fff, 0 0 14px rgba(255,255,255,0.8), 0 0 20px rgba(168,200,232,0.6);
+    animation: dotFall linear infinite;
+}
+        @keyframes dotFall {
+            0%   { transform: translate(0, -10px); opacity: 0; }
+            15%  { opacity: 1; }
+            100% { transform: translate(14px, 190px); opacity: 0; }
+        }
+        
+       /* 潮汐卡片 */
+        .ocean-watermark {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            border-radius: 16px; /* 与新卡片圆角一致 */
+        }
+
+        .wave-svg {
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 200%;
+    height: 60px;
+    opacity: 0.5;
+    filter: drop-shadow(0 0 2px rgba(255,255,255,0.8));
+    animation: waveMove 12s linear infinite;
+}
+
+        .bubble {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 6px rgba(255,255,255,0.7), 0 0 12px rgba(168,200,232,0.4);
+    bottom: -20px;
+    animation: bubbleUp 8s ease-in infinite;
+}
+        .bubble:nth-child(2) { left: 20%; width: 8px; height: 8px; animation-duration: 7s; animation-delay: 0s; }
+        .bubble:nth-child(3) { left: 50%; width: 12px; height: 12px; animation-duration: 9s; animation-delay: 2s; }
+        .bubble:nth-child(4) { left: 75%; width: 6px; height: 6px; animation-duration: 6s; animation-delay: 4s; }
+        .bubble:nth-child(5) { left: 85%; width: 10px; height: 10px; animation-duration: 10s; animation-delay: 1s; }
+
+        .c-watermark {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 56px;
+            font-weight: 300;
+            opacity: 0.035;
+            pointer-events: none;
+            color: var(--ink);
+            line-height: 1;
+            z-index: 1;
+        }
+
+        .c-avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+            margin-right: 14px;
+            width: 54px;
+            height: 54px;
+            z-index: 2;
+        }
+        .c-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .c-av-a {
+            background: rgba(168,200,232,0.2);
+            border: 1px solid rgba(168,200,232,0.45);
+        }
+        .c-av-b {
+            background: rgba(232,146,124,0.2);
+            border: 1px solid rgba(232,146,124,0.45);
+        }
+
+        .online-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+            z-index: 3;
+            animation: breathe 2.8s ease-in-out infinite;
+        }
+        @keyframes breathe {
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:0.4; transform:scale(0.8); }
+        }
+
+        .c-info {
+            flex:1;
+            min-width:0;
+            position:relative;
+            z-index:2;
+        }
+        .c-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .c-name {
+            font-family: Georgia, serif;
+            font-size: 18px;
+            font-weight: normal;
+            color: #111;
+            letter-spacing: 0.5px;
+        }
+
+        .status-text {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .s-online {
+            color: #5BA65B;
+            text-shadow: 0 0 8px rgba(91,166,91,0.8), 0 0 16px rgba(91,166,91,0.4);
+            animation: glow-online 2.5s ease-in-out infinite;
+        }
+        @keyframes glow-online {
+            0%,100% { 
+                text-shadow: 0 0 8px rgba(91,166,91,0.8), 0 0 16px rgba(91,166,91,0.4); 
+                opacity:1; 
+            }
+            50% { 
+                text-shadow: 0 0 12px rgba(91,166,91,0.95), 0 0 24px rgba(91,166,91,0.5); 
+                opacity:0.85; 
+            }
+        }
+
+        .s-miss {
+            color: #D4607A;
+            text-shadow: 0 0 6px rgba(212,96,122,0.75), 0 0 14px rgba(212,96,122,0.35);
+            animation: glow-miss 2.8s ease-in-out infinite;
+        }
+        @keyframes glow-miss {
+            0%,100% { 
+                text-shadow: 0 0 6px rgba(212,96,122,0.75), 0 0 14px rgba(212,96,122,0.35); 
+                opacity:1; 
+            }
+            50% { 
+                text-shadow: 0 0 10px rgba(212,96,122,0.9), 0 0 20px rgba(212,96,122,0.45); 
+                opacity:0.85; 
+            }
+        }
+
+        .s-seek {
+            color: #B8860B;
+            text-shadow: 0 0 6px rgba(218,165,32,0.9), 0 0 16px rgba(218,165,32,0.5), 0 0 28px rgba(218,165,32,0.2);
+            animation: glow-seek 1.8s ease-in-out infinite;
+        }
+        @keyframes glow-seek {
+            0%,100% { 
+                text-shadow: 0 0 6px rgba(218,165,32,0.9), 0 0 16px rgba(218,165,32,0.5), 0 0 28px rgba(218,165,32,0.2); 
+            }
+            50% { 
+                text-shadow: 0 0 10px rgba(218,165,32,0.6), 0 0 6px rgba(218,165,32,0.4); 
+            }
+        }
+
+        .s-busy {
+            color: #C47B2B;
+            text-shadow: 0 0 7px rgba(196,123,43,0.85), 0 0 15px rgba(196,123,43,0.4);
+            animation: glow-busy 2.2s ease-in-out infinite;
+        }
+        @keyframes glow-busy {
+            0%,100% { 
+                text-shadow: 0 0 7px rgba(196,123,43,0.85), 0 0 15px rgba(196,123,43,0.4); 
+                opacity:1; 
+            }
+            50% { 
+                text-shadow: 0 0 11px rgba(196,123,43,1), 0 0 22px rgba(196,123,43,0.5); 
+                opacity:0.9; 
+            }
+        }
+
+        .s-rest {
+            color: #7A93A8;
+            text-shadow: 0 0 6px rgba(122,147,168,0.7), 0 0 14px rgba(122,147,168,0.3);
+            animation: glow-rest 3s ease-in-out infinite;
+        }
+        @keyframes glow-rest {
+            0%,100% { 
+                text-shadow: 0 0 6px rgba(122,147,168,0.7), 0 0 14px rgba(122,147,168,0.3); 
+                opacity:0.9; 
+            }
+            50% { 
+                text-shadow: 0 0 4px rgba(122,147,168,0.4), 0 0 10px rgba(122,147,168,0.2); 
+                opacity:0.6; 
+            }
+        }
+
+        .c-preview {
+            font-family: var(--serif);
+            font-size: 12px;
+            font-style: italic;
+            color: #999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.3px;
+        }
+
+        .c-right {
+            z-index: 2;
+            margin-left: 12px;
+            flex-shrink: 0;
+        }
+        .c-enter {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--ink-4);
+            text-transform: uppercase;
+            transition: color 0.2s, transform 0.2s;
+            display: block;
+        }
+        .contact-card:hover .c-enter {
+            color: var(--ink-2);
+            transform: translateX(2px);
+        }
+
+        .footer {
+            margin-top: 32px;
+            padding: 20px 24px 48px;
+            border-top: 0.5px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .footer-l {
+            font-size: 10px;
+            color: var(--ink-4);
+            line-height: 1.8;
+            letter-spacing: 0.5px;
+        }
+        .footer-r {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: 11px;
+            color: var(--ink-4);
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(16px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+        .fade-up:nth-child(1) { animation-delay: 0.05s; }
+        .fade-up:nth-child(2) { animation-delay: 0.12s; }
+        .fade-up:nth-child(3) { animation-delay: 0.19s; }
+        .fade-up:nth-child(4) { animation-delay: 0.26s; }
+        @keyframes fadeUp {
+            to { opacity:1; transform:translateY(0); }
+        }
+
+       /* ===== 弹窗通用 ===== */
+.modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(20,18,16,0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+.modal-mask.open {
+    opacity: 1;
+    pointer-events: all;
+}
+.modal-box {
+    background: #F7F5F2;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 20px;
+    padding: 32px 28px 24px;
+    width: calc(100% - 48px);
+    max-width: 380px;
+    position: relative;
+    transform: translateY(24px) scale(0.97);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+}
+.modal-mask.open .modal-box {
+    transform: translateY(0) scale(1);
+}
+.modal-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 20px;
+    display: block;
+}
+.modal-title {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 20px;
+    line-height: 1.3;
+}
+.modal-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 0.5px solid rgba(0,0,0,0.15);
+    padding: 8px 0 6px 0;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    letter-spacing: 0.5px;
+    transition: border-color 0.2s;
+    resize: none;
+}
+
+/* 新增：只针对签名输入框调窄 */
+#sigInput {
+    height: 62px !important;       
+    min-height: 62px !important;   
+    max-height: 62px !important;   /* 锁定最大高度，防止手机端撑开 */
+    line-height: 1.6 !important;   
+    margin-top: 4px;    
+    padding: 8px 0 !important;     /* 强制去掉左右内边距，消除圆角痕迹 */
+    border-radius: 0 !important;   /* 强制去掉手机自带的圆角 */
+    -webkit-appearance: none;      /* 去除苹果手机默认控件样式 */
+    appearance: none;
+    box-sizing: border-box;        /* 确保高度包含内边距 */
+}
+.modal-input:focus {
+    border-bottom-color: var(--ink-2);
+}
+.modal-input::placeholder {
+    color: var(--ink-4);
+    font-style: italic;
+}
+.modal-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+.modal-btn {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    background: transparent;
+    color: var(--ink-3);
+    transition: all 0.2s;
+}
+.modal-btn:hover {
+    color: var(--ink-2);
+    border-color: var(--ink-3);
+}
+.modal-btn.primary {
+    background: var(--ink);
+    color: #F7F5F2;
+    border-color: var(--ink);
+}
+.modal-btn.primary:hover {
+    background: #333;
+}
+.modal-ornament {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+.modal-ornament::before,
+.modal-ornament::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--line);
+}
+.modal-ornament-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--ink-4);
+}
+
+/* ===== 压缩选择弹窗特有 ===== */
+.compress-options {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+.compress-opt {
+    flex: 1;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    background: transparent;
+}
+.compress-opt:hover {
+    border-color: var(--ink-3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+}
+.compress-opt.selected {
+    border-color: var(--ink);
+    background: rgba(26,26,26,0.04);
+}
+.compress-opt-size {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 3px;
+}
+.compress-opt-label {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+}
+.compress-opt-desc {
+    font-size: 9px;
+    color: var(--ink-4);
+    font-family: var(--serif);
+    font-style: italic;
+    line-height: 1.4;
+}
+.compress-preview {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    overflow: hidden;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.compress-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+} 
+@keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes bubbleUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="clock-bar fade-up">
+    <span class="clock-time" id="clockTime">00:00</span>
+    <span class="clock-date" id="clockDate">—</span>
+</div>
+
+<div class="greeting fade-up" id="greeting">夜深了，他们都还醒着。</div>
+
+<div class="profile-section">
+    <div class="profile-top fade-up">
+        <div class="profile-name" id="profileName" style="cursor:pointer;" title="点击修改昵称">晚雪</div>
+        <div class="avatar-frame" id="avatarFrame" style="cursor:pointer;" title="点击更换头像">
+    <div class="avatar-outer">
+        <div class="avatar-inner" id="avatarInner">
+            <img id="avatarImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:none;">
+            <svg id="avatarSvg" class="avatar-placeholder" viewBox="0 0 80 80"
+                 fill="none" stroke="#888" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="40" cy="28" r="13"/>
+                <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+            </svg>
+        </div>
+    </div>
+</div>
+<input type="file" id="avatarInput" accept="image/*" style="display:none;">
+    </div>
+
+    <p class="profile-signature fade-up" id="profileSig" style="cursor:pointer;" title="点击修改签名">
+    某个收藏爱意的角落，以及一些只有我知道的事。
+</p>
+    </div>
+
+<div class="ornament-line">
+    <div class="ornament-dot"></div>
+    <div class="ornament-dot"></div>
+    <div class="ornament-dot"></div>
+</div>
+
+<div class="section-head">
+    <span class="section-label">Lovers</span>
+</div>
+
+<div class="contacts-wrap">
+
+    <a class="contact-card c-card-a fade-up" href="#chat-a" data-contact="a">
+        <div class="snowflake-layer">
+            <svg class="snowflake sf1" viewBox="0 0 100 100">
+                <!-- 六角主轴 -->
+                <line x1="50" y1="10" x2="50" y2="90"/>
+                <line x1="10" y1="50" x2="90" y2="50"/>
+                <line x1="20" y1="20" x2="80" y2="80"/>
+                <line x1="80" y1="20" x2="20" y2="80"/>
+                <!-- 枝杈装饰 -->
+                <line x1="50" y1="10" x2="40" y2="25"/><line x1="50" y1="10" x2="60" y2="25"/>
+                <line x1="50" y1="90" x2="40" y2="75"/><line x1="50" y1="90" x2="60" y2="75"/>
+                <line x1="10" y1="50" x2="25" y2="40"/><line x1="10" y1="50" x2="25" y2="60"/>
+                <line x1="90" y1="50" x2="75" y2="40"/><line x1="90" y1="50" x2="75" y2="60"/>
+                <line x1="20" y1="20" x2="28" y2="32"/><line x1="20" y1="20" x2="32" y2="28"/>
+                <line x1="80" y1="80" x2="72" y2="68"/><line x1="80" y1="80" x2="68" y2="72"/>
+                <line x1="80" y1="20" x2="72" y2="32"/><line x1="80" y1="20" x2="68" y2="28"/>
+                <line x1="20" y1="80" x2="28" y2="68"/><line x1="20" y1="80" x2="32" y2="72"/>
+                <!-- 冰晶细节 -->
+                <circle cx="50" cy="10" r="3"/><circle cx="50" cy="90" r="3"/>
+                <circle cx="10" cy="50" r="3"/><circle cx="90" cy="50" r="3"/>
+                <circle cx="20" cy="20" r="2.5"/><circle cx="80" cy="80" r="2.5"/>
+                <circle cx="80" cy="20" r="2.5"/><circle cx="20" cy="80" r="2.5"/>
+            </svg>
+            <svg class="snowflake sf2" viewBox="0 0 100 100">
+                <line x1="50" y1="15" x2="50" y2="85"/>
+                <line x1="15" y1="50" x2="85" y2="50"/>
+                <line x1="25" y1="25" x2="75" y2="75"/>
+                <line x1="75" y1="25" x2="25" y2="75"/>
+                <line x1="50" y1="15" x2="42" y2="28"/><line x1="50" y1="15" x2="58" y2="28"/>
+                <line x1="50" y1="85" x2="42" y2="72"/><line x1="50" y1="85" x2="58" y2="72"/>
+                <line x1="15" y1="50" x2="28" y2="42"/><line x1="15" y1="50" x2="28" y2="58"/>
+                <line x1="85" y1="50" x2="72" y2="42"/><line x1="85" y1="50" x2="72" y2="58"/>
+                <circle cx="50" cy="15" r="2.5"/><circle cx="50" cy="85" r="2.5"/>
+                <circle cx="15" cy="50" r="2.5"/><circle cx="85" cy="50" r="2.5"/>
+            </svg>
+            <svg class="snowflake sf3" viewBox="0 0 100 100">
+                <line x1="50" y1="20" x2="50" y2="80"/>
+                <line x1="20" y1="50" x2="80" y2="50"/>
+                <line x1="30" y1="30" x2="70" y2="70"/>
+                <line x1="70" y1="30" x2="30" y2="70"/>
+                <line x1="50" y1="20" x2="45" y2="30"/><line x1="50" y1="20" x2="55" y2="30"/>
+                <line x1="50" y1="80" x2="45" y2="70"/><line x1="50" y1="80" x2="55" y2="70"/>
+            </svg>
+                <div class="snow-dots" id="snowDots"></div>
+        </div>
+
+        <div class="c-watermark">冬</div>
+
+        <div class="c-avatar-wrap">
+            <div class="c-avatar c-av-a">
+                <svg width="30" height="30" viewBox="0 0 100 100"
+                     fill="none" stroke="rgba(100,155,210,0.75)"
+                     stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="50" cy="60" rx="22" ry="17"/>
+                    <circle cx="50" cy="40" r="13"/>
+                    <path d="M28 58 C18 50 15 65 28 65"/>
+                    <path d="M72 58 C82 50 85 65 72 65"/>
+                    <circle cx="44" cy="37" r="2.5" fill="rgba(100,155,210,0.75)" stroke="none"/>
+                    <circle cx="56" cy="37" r="2.5" fill="rgba(100,155,210,0.75)" stroke="none"/>
+                    <path d="M46 44 Q50 47 54 44" stroke-width="2"/>
+                    <line x1="36" y1="41" x2="27" y2="39"/>
+                    <line x1="36" y1="44" x2="27" y2="44"/>
+                    <line x1="64" y1="41" x2="73" y2="39"/>
+                    <line x1="64" y1="44" x2="73" y2="44"/>
+                </svg>
+            </div>
+            <div class="online-dot"></div>
+        </div>
+
+        <div class="c-info">
+            <div class="c-name-row">
+                <span class="c-name">冬落</span>
+                <span class="status-text s-miss">想你</span>
+            </div>
+            <div class="c-preview">先停一会儿，我想和你说说话。</div>
+        </div>
+
+        <div class="c-right">
+            <span class="c-enter">Enter →</span>
+        </div>
+    </a>
+
+    <a class="contact-card c-card-b fade-up" href="#chat-b" data-contact="b">
+        <!-- 底部海浪与气泡（新） -->
+        <div class="ocean-watermark">
+            <svg class="wave-svg" viewBox="0 0 200 60" preserveAspectRatio="none" fill="none" stroke="#FFFFFF" stroke-width="1.5">
+                <path d="M0 30 Q 25 10, 50 30 T 100 30 T 150 30 T 200 30" />
+                <path d="M0 40 Q 25 20, 50 40 T 100 40 T 150 40 T 200 40" opacity="0.6"/>
+            </svg>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+        </div>
+
+        <div class="c-watermark">潮</div>
+
+        <div class="c-avatar-wrap">
+            <div class="c-avatar c-av-b">
+                <svg width="30" height="30" viewBox="0 0 100 100"
+                     fill="none" stroke="rgba(200,110,90,0.75)"
+                     stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="50" cy="46" rx="22" ry="14"/>
+                    <path d="M28 46 C16 34 8 42 14 50 C8 58 16 62 28 46Z"/>
+                    <circle cx="62" cy="43" r="2.5" fill="rgba(200,110,90,0.75)" stroke="none"/>
+                    <path d="M54 32 Q62 24 70 30 Q64 36 54 32Z"/>
+                    <path d="M44 40 Q48 38 52 40" stroke-width="1.5"/>
+                    <path d="M44 46 Q48 44 52 46" stroke-width="1.5"/>
+                    <path d="M44 52 Q48 50 52 52" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <div class="online-dot"></div>
+        </div>
+
+        <div class="c-info">
+            <div class="c-name-row">
+                <span class="c-name">潮汐</span>
+                <span class="status-text s-seek">找你</span>
+            </div>
+            <div class="c-preview">海浪会记得我们说过的每一句话。</div>
+        </div>
+
+        <div class="c-right">
+            <span class="c-enter">Enter →</span>
+        </div>
+    </a>
+
+</div>
+
+<div class="footer">
+    <div class="footer-l">
+        Private Archive<br>
+        <span style="font-size:9px; letter-spacing:1px;">隔着千山也要寄出的话</span>
+    </div>
+    <div class="footer-r">
+        Kept for reasons<br>of their own.
+    </div>
+</div>
+
+     <!-- 压缩选择弹窗 -->
+<div class="modal-mask" id="compressModal">
+    <div class="modal-box">
+        <span class="modal-label">Avatar · 更换头像</span>
+        <div class="compress-preview">
+            <img id="compressPreviewImg" src="" alt="">
+        </div>
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+        <div class="modal-title">选择图片质量</div>
+        <div class="compress-options">
+            <div class="compress-opt" data-quality="0.4" data-label="小">
+                <div class="compress-opt-size">S</div>
+                <div class="compress-opt-label">Small</div>
+                <div class="compress-opt-desc">轻盈<br>约 80kb</div>
+            </div>
+            <div class="compress-opt selected" data-quality="0.7" data-label="中">
+                <div class="compress-opt-size">M</div>
+                <div class="compress-opt-label">Medium</div>
+                <div class="compress-opt-desc">均衡<br>约 200kb</div>
+            </div>
+            <div class="compress-opt" data-quality="1.0" data-label="大">
+                <div class="compress-opt-size">L</div>
+                <div class="compress-opt-label">Large</div>
+                <div class="compress-opt-desc">清晰<br>原始大小</div>
+            </div>
+        </div>
+        <div class="modal-btns">
+            <button class="modal-btn" id="compressCancel">Cancel</button>
+            <button class="modal-btn primary" id="compressConfirm">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- 昵称编辑弹窗 -->
+<div class="modal-mask" id="nameModal">
+    <div class="modal-box">
+        <span class="modal-label">Identity · 修改昵称</span>
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+        <div class="modal-title">你想叫什么名字</div>
+        <input class="modal-input" id="nameInput" type="text" maxlength="12" placeholder="在这里写下你的名字…">
+        <div class="modal-btns">
+            <button class="modal-btn" id="nameCancel">Cancel</button>
+            <button class="modal-btn primary" id="nameConfirm">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- 签名编辑弹窗 -->
+<div class="modal-mask" id="sigModal">
+    <div class="modal-box">
+        <span class="modal-label">Signature · 修改签名</span>
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+        <div class="modal-title">留一句只属于你的话</div>
+        <textarea class="modal-input" id="sigInput" rows="1" maxlength="60" placeholder="某个收藏爱意的角落…"></textarea>
+        <div class="modal-btns">
+            <button class="modal-btn" id="sigCancel">Cancel</button>
+            <button class="modal-btn primary" id="sigConfirm">Confirm</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        const h  = String(now.getHours()).padStart(2,'0');
+        const m  = String(now.getMinutes()).padStart(2,'0');
+        const s  = String(now.getSeconds()).padStart(2,'0');
+        document.getElementById('clockTime').textContent = `${h} : ${m} : ${s}`;
+        const days = ['日','一','二','三','四','五','六'];
+        const y  = now.getFullYear();
+        const mo = String(now.getMonth()+1).padStart(2,'0');
+        const d  = String(now.getDate()).padStart(2,'0');
+        document.getElementById('clockDate').textContent =
+            `${y}年${mo}月${d}日 · 周${days[now.getDay()]}`;
+
+        // 按时间段生成问候语
+        const hour = now.getHours();
+        const greetingEl = document.getElementById('greeting');
+        if (greetingEl) {
+            greetingEl.textContent =
+                hour < 5  ? '夜深了，他们都还醒着。' :
+                hour < 8  ? '天刚亮，雪停了，潮水也安静。' :
+                hour < 12 ? '早安，今天也被惦记着。' :
+                hour < 14 ? '午间，记得好好吃饭。' :
+                hour < 18 ? '午后风起，他们在等你。' :
+                hour < 22 ? '天黑了，该回到他们身边了。' :
+                            '快睡吧，他们替你守着夜。';
+        }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function syncStatusDot() {
+        const cards = document.querySelectorAll('.contact-card');
+        cards.forEach(card => {
+            const statusEl = card.querySelector('.status-text');
+            const dotEl = card.querySelector('.online-dot');
+            if (!statusEl || !dotEl) return;
+
+            let color = '#999';
+            if (statusEl.classList.contains('s-online')) {
+                color = getComputedStyle(document.documentElement).getPropertyValue('--status-online').trim();
+            } else if (statusEl.classList.contains('s-miss')) {
+                color = getComputedStyle(document.documentElement).getPropertyValue('--status-miss').trim();
+            } else if (statusEl.classList.contains('s-seek')) {
+                color = getComputedStyle(document.documentElement).getPropertyValue('--status-seek').trim();
+            } else if (statusEl.classList.contains('s-busy')) {
+                color = getComputedStyle(document.documentElement).getPropertyValue('--status-busy').trim();
+            } else if (statusEl.classList.contains('s-rest')) {
+                color = getComputedStyle(document.documentElement).getPropertyValue('--status-rest').trim();
+            }
+
+            dotEl.style.background = color;
+        });
+    }
+
+    syncStatusDot();
+    setInterval(syncStatusDot, 5000);
+
+    // 状态随机生成（带记忆功能，刷新时 50% 概率变化）
+function smartRandomStatus() {
+    const statusPool = [
+        { class: 's-online', text: '在线' },
+        { class: 's-miss',   text: '想你' },
+        { class: 's-seek',   text: '找你' },
+        { class: 's-busy',   text: '忙碌' },
+        { class: 's-rest',   text: '休息' }
+    ];
+
+    document.querySelectorAll('.contact-card').forEach((card, index) => {
+        const storageKey = 'contact_status_' + index;
+        const statusEl = card.querySelector('.status-text');
+        if (!statusEl) return;
+
+        // 50% 概率读取上次状态，50% 概率重新随机
+        let picked;
+        if (Math.random() > 0.5 && localStorage.getItem(storageKey)) {
+            picked = JSON.parse(localStorage.getItem(storageKey));
+        } else {
+            picked = statusPool[Math.floor(Math.random() * statusPool.length)];
+            localStorage.setItem(storageKey, JSON.stringify(picked));
+        }
+
+        statusEl.className = 'status-text ' + picked.class;
+        statusEl.textContent = picked.text;
+    });
+
+    syncStatusDot();
+}
+
+smartRandomStatus();
+     // ===== 头像、昵称、签名 编辑逻辑 =====
+
+// 读取已保存的数据
+(function loadSaved() {
+    const savedName = localStorage.getItem('profile_name');
+    const savedSig  = localStorage.getItem('profile_sig');
+    const savedAvatar = localStorage.getItem('profile_avatar');
+    if (savedName) document.getElementById('profileName').textContent = savedName;
+    if (savedSig)  document.getElementById('profileSig').textContent  = savedSig;
+    if (savedAvatar) {
+        document.getElementById('avatarImg').src = savedAvatar;
+        document.getElementById('avatarImg').style.display = 'block';
+        document.getElementById('avatarSvg').style.display = 'none';
+    }
+})();
+
+// 弹窗开关工具函数
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// 点击遮罩关闭
+document.querySelectorAll('.modal-mask').forEach(mask => {
+    mask.addEventListener('click', function(e) {
+        if (e.target === this) closeModal(this.id);
+    });
+});
+
+// ---- 头像 ----
+let pendingAvatarData = null;
+let selectedQuality = 0.7;
+
+document.getElementById('avatarFrame').addEventListener('click', function() {
+    document.getElementById('avatarInput').click();
+});
+
+document.getElementById('avatarInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        pendingAvatarData = ev.target.result;
+        document.getElementById('compressPreviewImg').src = pendingAvatarData;
+        // 重置为默认 M
+document.querySelectorAll('.compress-opt').forEach(o => o.classList.remove('selected'));
+document.querySelector('.compress-opt[data-quality="0.7"]').classList.add('selected');
+selectedQuality = 0.7;        
+        openModal('compressModal');
+    };
+    reader.readAsDataURL(file);
+    this.value = '';
+});
+
+// 压缩选项切换
+document.querySelectorAll('.compress-opt').forEach(opt => {
+    opt.addEventListener('click', function() {
+        document.querySelectorAll('.compress-opt').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedQuality = parseFloat(this.dataset.quality);
+    });
+});
+
+document.getElementById('compressCancel').addEventListener('click', function() {
+    closeModal('compressModal');
+    pendingAvatarData = null;
+});
+
+document.getElementById('compressConfirm').addEventListener('click', function() {
+    if (!pendingAvatarData) return;
+    const img = new Image();
+    img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX = 400;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+            if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+            else       { w = Math.round(w * MAX / h); h = MAX; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const quality = selectedQuality >= 1.0 ? 1.0 : selectedQuality;
+        const result = canvas.toDataURL('image/jpeg', quality);
+        document.getElementById('avatarImg').src = result;
+        document.getElementById('avatarImg').style.display = 'block';
+        document.getElementById('avatarSvg').style.display = 'none';
+        try { localStorage.setItem('profile_avatar', result); } catch(e) {}
+        closeModal('compressModal');
+        pendingAvatarData = null;
+    };
+    img.src = pendingAvatarData;
+});
+
+// ---- 昵称 ----
+document.getElementById('profileName').addEventListener('click', function() {
+    document.getElementById('nameInput').value = this.textContent.trim();
+    openModal('nameModal');
+    setTimeout(() => document.getElementById('nameInput').focus(), 400);
+});
+
+document.getElementById('nameCancel').addEventListener('click', () => closeModal('nameModal'));
+
+document.getElementById('nameConfirm').addEventListener('click', function() {
+    const val = document.getElementById('nameInput').value.trim();
+    if (!val) return;
+    document.getElementById('profileName').textContent = val;
+    localStorage.setItem('profile_name', val);
+    closeModal('nameModal');
+});
+
+document.getElementById('nameInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('nameConfirm').click();
+});
+
+// ---- 签名 ----
+document.getElementById('profileSig').addEventListener('click', function() {
+    document.getElementById('sigInput').value = this.textContent.trim();
+    openModal('sigModal');
+    setTimeout(() => document.getElementById('sigInput').focus(), 400);
+});
+
+document.getElementById('sigCancel').addEventListener('click', () => closeModal('sigModal'));
+
+document.getElementById('sigConfirm').addEventListener('click', function() {
+    const val = document.getElementById('sigInput').value.trim();
+    if (!val) return;
+    document.getElementById('profileSig').textContent = val;
+    localStorage.setItem('profile_sig', val);
+    closeModal('sigModal');
+});
+
+// ===== 右侧雪花飘落光点 =====
+    (function initSnowDots() {
+        const box = document.getElementById('snowDots');
+        if (!box) return;
+        const rnd = (a, b) => Math.random() * (b - a) + a;
+        for (let i = 0; i < 14; i++) {
+            const d = document.createElement('div');
+            const z = rnd(2, 4.5);
+            d.className = 'dot';
+            Object.assign(d.style, {
+                width: z + 'px',
+                height: z + 'px',
+                left: rnd(0, 100) + '%',
+                top: '-6px',
+                animationDuration: rnd(7, 13) + 's',
+                animationDelay: -rnd(0, 13) + 's',
+                opacity: .9
+            });
+            box.appendChild(d);
+        }
+    })();
+</script>
+</body>
+</html>
