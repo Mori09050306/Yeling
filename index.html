@@ -200,14 +200,14 @@
             color: var(--ink-3);
         }
 
-        .contacts-wrap { padding: 0 16px; }
+        .contacts-wrap { padding: 0 10px; } 
 
         .contact-card {
             display: flex;
             align-items: center;
             padding: 18px 16px;
             margin-bottom: 12px;
-            border-radius: 16px;
+            border-radius: 18px; /* 稍微增加一点圆角，看起来更协调 */
             cursor: pointer;
             transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
                         box-shadow 0.4s ease;
@@ -215,13 +215,19 @@
             color: inherit;
             position: relative;
             overflow: hidden;
+            
+            /* ===== 新增：整体放大逻辑 ===== */
+            width: 100%; 
+            transform: scale(1.04); /* 放大 4%，数值越大卡片越宽 */
+            transform-origin: center center; /* 中心为基准放大 */
         }
+
         .contact-card:hover {
-            transform: translateY(-4px) scale(1.01);
+            transform: translateY(-4px) scale(1.05);
             box-shadow: 0 12px 32px rgba(0,0,0,0.1);
         }
         .contact-card:active {
-            transform: translateY(-2px) scale(1.005);
+            transform: translateY(-2px) scale(1.04); /* 点击时稍微缩回一点 */
         }
 
         /* 冬落卡片 */
