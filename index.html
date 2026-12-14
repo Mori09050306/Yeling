@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -169,6 +167,191 @@
             letter-spacing: 0.3px;
         }
 
+       /* 昵称下方的定位胶囊 */
+.location-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--ink-2);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-left: 14px;
+}
+.location-pill:hover {
+    transform: translateY(-1px);
+    color: var(--ink);
+}
+.location-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border-color: rgba(0,0,0,0.12);
+}
+.location-icon {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+.location-icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: var(--ink-3);
+    fill: none;
+    stroke-width: 1.8;
+    filter: drop-shadow(0 0 2px rgba(168,200,232,0.4));
+}
+.location-icon::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 8px;
+    height: 3px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: rgba(168,200,232,0.5);
+    animation: locationPulse 2.4s ease-out infinite;
+}
+@keyframes locationPulse {
+    0% { transform: scale(0.6); opacity: 0.6; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* LOVERS 右侧的设置按钮 */
+.section-head {
+    padding: 18px 24px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.lovers-settings-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: transparent;
+    border: 0.5px solid transparent;
+    transition: all 0.3s ease;
+}
+.lovers-settings-btn:hover {
+    background: rgba(255,255,255,0.5);
+    border-color: rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+}
+.lovers-settings-btn span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink-4);
+    transition: all 0.3s ease;
+}
+.lovers-settings-btn:hover span {
+    background: var(--ink-2);
+    animation: dotPulse 0.6s ease infinite alternate;
+}
+.lovers-settings-btn:hover span:nth-child(2) {
+    animation-delay: 0.1s;
+}
+.lovers-settings-btn:hover span:nth-child(3) {
+    animation-delay: 0.2s;
+}
+@keyframes dotPulse {
+    to { transform: translateY(-3px); }
+}
+
+/* 爱人编辑弹窗内的双列布局 */
+.lovers-edit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.lover-edit-card {
+    padding: 18px 14px;
+    border-radius: 16px;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.4);
+    transition: all 0.3s;
+}
+.lover-edit-card:hover {
+    background: rgba(255,255,255,0.65);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+.lover-edit-card.card-ice {
+    border-color: rgba(168,200,232,0.3);
+}
+.lover-edit-card.card-tide {
+    border-color: rgba(232,180,200,0.3);
+}
+.lover-edit-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1.5px solid rgba(0,0,0,0.08);
+    transition: transform 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #E8E4DF, #D4CFC9);
+}
+.lover-edit-avatar:hover {
+    transform: scale(1.08);
+}
+.lover-edit-avatar svg {
+    width: 28px;
+    height: 28px;
+    opacity: 0.4;
+}
+.lover-edit-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.lover-edit-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 6px;
+    text-align: center;
+}
+.lover-edit-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 0.5px solid rgba(0,0,0,0.12);
+    padding: 6px 0;
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+}
+.lover-edit-input:focus {
+    border-bottom-color: var(--ink-2);
+}
+.lover-edit-input::placeholder {
+    color: var(--ink-4);
+    font-style: italic;
+}
+
         /* 分割线间距缩小 */
         .ornament-line {
             display: flex;
@@ -240,7 +423,6 @@
        /* 潮汐卡片 */
         .c-card-b {
             background: linear-gradient(135deg,
-                rgba(168,200,232,0.12) 0%,
                 rgba(232,180,200,0.14) 50%,
                 rgba(212,165,184,0.12) 100%);
             border: 0.5px solid rgba(200,170,190,0.28);
@@ -549,7 +731,7 @@
         }
 
         .footer {
-            margin-top: 32px;
+            margin-top: 8px;
             padding: 20px 24px 48px;
             border-top: 0.5px solid var(--line);
             display: flex;
@@ -577,9 +759,13 @@
             animation: fadeUp 0.6s ease forwards;
         }
         .fade-up:nth-child(1) { animation-delay: 0.05s; }
-        .fade-up:nth-child(2) { animation-delay: 0.12s; }
-        .fade-up:nth-child(3) { animation-delay: 0.19s; }
-        .fade-up:nth-child(4) { animation-delay: 0.26s; }
+.fade-up:nth-child(2) { animation-delay: 0.12s; }
+.fade-up:nth-child(3) { animation-delay: 0.19s; }
+.fade-up:nth-child(4) { animation-delay: 0.26s; }
+.fade-up:nth-child(5) { animation-delay: 0.33s; }
+.fade-up:nth-child(6) { animation-delay: 0.40s; }
+.fade-up:nth-child(7) { animation-delay: 0.47s; }
+.fade-up:nth-child(8) { animation-delay: 0.54s; }
         @keyframes fadeUp {
             to { opacity:1; transform:translateY(0); }
         }
@@ -792,6 +978,306 @@
             80% { opacity: 0.6; }
             100% { transform: translateY(-120px) scale(1.2); opacity: 0; }
         }
+
+/* 温柔提示弹窗 */
+.toast-mask {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+.toast-mask.show {
+    opacity: 1;
+}
+.toast-box {
+    background: rgba(247,245,242,0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 0.5px solid rgba(0,0,0,0.06);
+    border-radius: 24px;
+    padding: 32px 36px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    text-align: center;
+    transform: translateY(20px) scale(0.95);
+    transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.toast-mask.show .toast-box {
+    transform: translateY(0) scale(1);
+}
+.toast-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(168,200,232,0.15), rgba(232,180,200,0.15));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: heartbeat 1.2s ease infinite;
+}
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    56% { transform: scale(1); }
+}
+.toast-icon svg {
+    width: 28px;
+    height: 28px;
+    stroke: none;
+    fill: url(#heartGradient);
+}
+.toast-title {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+.toast-msg {
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+}
+
+/* ===== 群聊分割线 ===== */
+.group-divider {
+    padding: 20px 24px 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.group-divider::before,
+.group-divider::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--line);
+}
+.group-divider-text {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    white-space: nowrap;
+}
+
+/* ===== 群聊卡片 ===== */
+.group-card {
+    display: flex;
+    align-items: center;
+    padding: 20px 16px;
+    margin-bottom: 12px;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.4s ease;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    background: linear-gradient(135deg,
+        rgba(168,200,232,0.10) 0%,
+        rgba(232,180,200,0.08) 50%,
+        rgba(212,165,184,0.10) 100%);
+    border: 0.5px solid rgba(200,170,190,0.25);
+}
+
+.group-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+}
+.group-card:active {
+    transform: translateY(-2px) scale(1.005);
+}
+
+/* 光晕动画层 */
+.group-halo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+.group-halo::before,
+.group-halo::after {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.3;
+    animation: haloFloat 6s ease-in-out infinite alternate;
+}
+.group-halo::before {
+    background: radial-gradient(circle, rgba(168,200,232,0.5), transparent 70%);
+    top: -50px;
+    left: -30px;
+    animation-delay: 0s;
+}
+.group-halo::after {
+    background: radial-gradient(circle, rgba(232,180,200,0.5), transparent 70%);
+    bottom: -50px;
+    right: -30px;
+    animation-delay: 3s;
+}
+@keyframes haloFloat {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(20px, 15px) scale(1.1);
+    }
+}
+
+/* 三头像组 */
+.group-avatars {
+    position: relative;
+    flex-shrink: 0;
+    margin-right: 14px;
+    width: 76px;
+    height: 76px;
+    z-index: 2;
+}
+.group-avatar-item {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--bg);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.group-avatar-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.group-avatar-item svg {
+    width: 60%;
+    height: 60%;
+}
+.group-avatar-item.a {
+    left: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    background: rgba(168,200,232,0.2);
+}
+.group-avatar-item.me {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    background: rgba(200,190,180,0.3);
+}
+.group-avatar-item.b {
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    background: rgba(232,180,200,0.2);
+}
+
+/* 群聊信息区 */
+.group-info {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+    padding-left: 0px; 
+}
+.group-name {
+    font-family: Georgia, serif;
+    font-size: 18px;           /* 从 20px 缩到 18px，给长名字留出宽度 */
+    font-weight: normal;
+    color: #111;
+    letter-spacing: 0.3px;     /* 字距从 0.5px 略收，进一步省宽 */
+    margin-bottom: 5px;
+    white-space: nowrap;       /* 强制不换行 */
+    overflow: hidden;          /* 超长时隐藏 */
+    text-overflow: ellipsis;   /* 超长时显示省略号，避免撑破卡片 */
+}
+.group-preview {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.3px;
+    line-height: 1.4;
+}
+
+/* 群聊右侧时间和角标 */
+.group-right {
+    z-index: 2;
+    margin-left: 8px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+.group-time {
+    font-size: 11px;
+    color: var(--ink-4);
+    font-family: Georgia, serif;
+    font-style: italic;
+    letter-spacing: 0.3px;
+}
+.group-badge {
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: #E8B4C8;
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    box-shadow: 0 2px 6px rgba(232,180,200,0.4);
+    animation: badgePulse 2s ease-in-out infinite;
+}
+.group-badge.hidden {
+    display: none;
+}
+@keyframes badgePulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+    <a class="contact-card c-card-b fade-up" href="#chat-b" data-contact="b">
+        <!-- 底部海浪与气泡（新） -->
+        <!-- ... 潮汐卡片全部内容 ... -->
+        <div class="c-right">
+            <span class="c-enter">Enter →</span>
+        </div>
+    </a>
+
+</div>
     </style>
 </head>
 <body>
@@ -805,7 +1291,18 @@
 
 <div class="profile-section">
     <div class="profile-top fade-up">
-        <div class="profile-name" id="profileName" style="cursor:pointer;" title="点击修改昵称">晚雪</div>
+        <div style="display:flex; align-items:flex-end; gap:0; flex-wrap:wrap;">
+    <div class="profile-name" id="profileName" style="cursor:pointer;" title="点击修改昵称">晚雪</div>
+    <div class="location-pill" id="locationPill" title="点击编辑地点">
+        <span class="location-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/>
+                <circle cx="12" cy="10" r="3"/>
+            </svg>
+        </span>
+        <span id="locationText">地球</span>
+    </div>
+</div>
         <div class="avatar-frame" id="avatarFrame" style="cursor:pointer;" title="点击更换头像">
     <div class="avatar-outer">
         <div class="avatar-inner" id="avatarInner">
@@ -835,6 +1332,11 @@
 
 <div class="section-head">
     <span class="section-label">Lovers</span>
+    <div class="lovers-settings-btn" id="loversSettingsBtn" title="编辑爱人信息">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
 </div>
 
 <div class="contacts-wrap">
@@ -885,7 +1387,7 @@
                 <div class="snow-dots" id="snowDots"></div>
         </div>
 
-        <div class="c-watermark">冬</div>
+        <div class="c-watermark" id="watermarkA">冬</div>
 
         <div class="c-avatar-wrap">
             <div class="c-avatar c-av-a">
@@ -921,7 +1423,7 @@
         </div>
     </a>
 
-    <a class="contact-card c-card-b fade-up" href="#chat-b" data-contact="b">
+<a class="contact-card c-card-b fade-up" href="#chat-b" data-contact="b">
         <!-- 底部海浪与气泡（新） -->
         <div class="ocean-watermark">
             <svg class="wave-svg" viewBox="0 0 200 60" preserveAspectRatio="none" fill="none" stroke="#FFFFFF" stroke-width="1.5">
@@ -934,7 +1436,7 @@
             <div class="bubble"></div>
         </div>
 
-        <div class="c-watermark">潮</div>
+        <div class="c-watermark" id="watermarkB">潮</div>
 
         <div class="c-avatar-wrap">
             <div class="c-avatar c-av-b">
@@ -963,6 +1465,52 @@
 
         <div class="c-right">
             <span class="c-enter">Enter →</span>
+        </div>
+    </a>
+
+    <!-- WITH US 分割线 -->
+    <div class="group-divider fade-up">
+        <div class="group-divider-text">WITH US</div>
+    </div>
+
+    <!-- 群聊卡片 -->
+    <a class="group-card fade-up" href="#group-chat" data-contact="group">
+        <div class="group-halo"></div>
+        
+        <div class="group-avatars">
+            <div class="group-avatar-item a" id="groupAvatarA">
+                <svg width="20" height="20" viewBox="0 0 100 100" fill="none" stroke="rgba(100,155,210,0.75)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="50" cy="60" rx="22" ry="17"/>
+                    <circle cx="50" cy="40" r="13"/>
+                    <circle cx="44" cy="37" r="3" fill="rgba(100,155,210,0.75)" stroke="none"/>
+                    <circle cx="56" cy="37" r="3" fill="rgba(100,155,210,0.75)" stroke="none"/>
+                    <path d="M46 44 Q50 47 54 44" stroke-width="2.5"/>
+                </svg>
+            </div>
+            <div class="group-avatar-item me" id="groupAvatarMe">
+                <svg width="20" height="20" viewBox="0 0 80 80" fill="none" stroke="#888" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="40" cy="28" r="13"/>
+                    <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+                </svg>
+            </div>
+            <div class="group-avatar-item b" id="groupAvatarB">
+                <svg width="20" height="20" viewBox="0 0 100 100" fill="none" stroke="rgba(200,110,90,0.75)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="50" cy="46" rx="22" ry="14"/>
+                    <path d="M28 46 C16 34 8 42 14 50 C8 58 16 62 28 46Z"/>
+                    <circle cx="62" cy="43" r="3" fill="rgba(200,110,90,0.75)" stroke="none"/>
+                    <path d="M54 32 Q62 24 70 30 Q64 36 54 32Z"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="group-info">
+            <div class="group-name" id="groupName">我们三个把日子过好比什么都强</div>
+            <div class="group-preview" id="groupPreview">今晚谁先睡着，谁就要讲一个故事。</div>
+        </div>
+
+        <div class="group-right">
+            <div class="group-time" id="groupTime">21:47</div>
+            <div class="group-badge hidden" id="groupBadge">0</div>
         </div>
     </a>
 
@@ -1051,6 +1599,75 @@
     </div>
 </div>
 
+<!-- 地点编辑弹窗 -->
+<div class="modal-mask" id="locationModal">
+    <div class="modal-box">
+        <span class="modal-label">Location · 修改地点</span>
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+        <div class="modal-title">你在哪里</div>
+        <input class="modal-input" id="locationInput" type="text" maxlength="20" placeholder="地球、冰海之间、或任何角落…">
+        <div class="modal-btns">
+            <button class="modal-btn" id="locationCancel">Cancel</button>
+            <button class="modal-btn primary" id="locationConfirm">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- 爱人信息编辑弹窗 -->
+<div class="modal-mask" id="loversEditModal">
+    <div class="modal-box" style="max-width:420px;">
+        <span class="modal-label">Lovers · 编辑爱人信息</span>
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+        <div class="modal-title">他们的样子</div>
+        
+        <div class="lovers-edit-grid">
+            <!-- 爱人 A -->
+            <div class="lover-edit-card card-ice">
+                <div class="lover-edit-avatar" id="loverAvatarA" title="点击更换头像">
+                    <img id="loverAvatarImgA" src="" alt="" style="display:none;">
+                    <svg id="loverAvatarSvgA" viewBox="0 0 80 80" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="40" cy="28" r="13"/>
+                        <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+                    </svg>
+                </div>
+                <input type="file" id="loverAvatarInputA" accept="image/*" style="display:none;">
+                <div class="lover-edit-label">昵称</div>
+                <input class="lover-edit-input" id="loverNameA" type="text" maxlength="10" placeholder="冬落">
+                <div class="lover-edit-label">签名</div>
+                <input class="lover-edit-input" id="loverSigA" type="text" maxlength="30" placeholder="先停一会儿…">
+            </div>
+            
+            <!-- 爱人 B -->
+            <div class="lover-edit-card card-tide">
+                <div class="lover-edit-avatar" id="loverAvatarB" title="点击更换头像">
+                    <img id="loverAvatarImgB" src="" alt="" style="display:none;">
+                    <svg id="loverAvatarSvgB" viewBox="0 0 80 80" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="40" cy="28" r="13"/>
+                        <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+                    </svg>
+                </div>
+                <input type="file" id="loverAvatarInputB" accept="image/*" style="display:none;">
+                <div class="lover-edit-label">昵称</div>
+                <input class="lover-edit-input" id="loverNameB" type="text" maxlength="10" placeholder="潮汐">
+                <div class="lover-edit-label">签名</div>
+                <input class="lover-edit-input" id="loverSigB" type="text" maxlength="30" placeholder="海浪会记得…">
+            </div>
+        </div>
+        
+        <div class="modal-btns">
+            <button class="modal-btn" id="loversEditCancel">Cancel</button>
+            <button class="modal-btn primary" id="loversEditConfirm">Confirm</button>
+        </div>
+    </div>
+</div>
 
 <script>
     function updateClock() {
@@ -1293,6 +1910,282 @@ document.getElementById('sigConfirm').addEventListener('click', function() {
             box.appendChild(d);
         }
     })();
+
+// ===== 地点编辑 =====
+(function loadLocation() {
+    const saved = localStorage.getItem('profile_location');
+    if (saved) document.getElementById('locationText').textContent = saved;
+})();
+
+document.getElementById('locationPill').addEventListener('click', function() {
+    document.getElementById('locationInput').value = document.getElementById('locationText').textContent.trim();
+    openModal('locationModal');
+    setTimeout(() => document.getElementById('locationInput').focus(), 400);
+});
+
+document.getElementById('locationCancel').addEventListener('click', () => closeModal('locationModal'));
+
+document.getElementById('locationConfirm').addEventListener('click', function() {
+    const val = document.getElementById('locationInput').value.trim();
+    if (!val) return;
+    document.getElementById('locationText').textContent = val;
+    localStorage.setItem('profile_location', val);
+    closeModal('locationModal');
+});
+
+document.getElementById('locationInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('locationConfirm').click();
+});
+
+// ===== 爱人信息编辑 =====
+(function loadLoversData() {
+    const dataA = JSON.parse(localStorage.getItem('lover_a') || '{}');
+    const dataB = JSON.parse(localStorage.getItem('lover_b') || '{}');
+    
+    // 1. 填充编辑弹窗的输入框
+    if (dataA.avatar) {
+        document.getElementById('loverAvatarImgA').src = dataA.avatar;
+        document.getElementById('loverAvatarImgA').style.display = 'block';
+        document.getElementById('loverAvatarSvgA').style.display = 'none';
+    }
+    if (dataA.name) document.getElementById('loverNameA').value = dataA.name;
+    if (dataA.sig) document.getElementById('loverSigA').value = dataA.sig;
+    
+    if (dataB.avatar) {
+        document.getElementById('loverAvatarImgB').src = dataB.avatar;
+        document.getElementById('loverAvatarImgB').style.display = 'block';
+        document.getElementById('loverAvatarSvgB').style.display = 'none';
+    }
+    if (dataB.name) document.getElementById('loverNameB').value = dataB.name;
+    if (dataB.sig) document.getElementById('loverSigB').value = dataB.sig;
+    
+    // 2. 同步更新卡片显示（新增）
+    const cards = document.querySelectorAll('.contact-card');
+    
+    // 更新爱人A卡片
+    if (cards[0] && dataA.name) {
+        cards[0].querySelector('.c-name').textContent = dataA.name;
+        cards[0].querySelector('.c-preview').textContent = dataA.sig || '先停一会儿，我想和你说说话。';
+        cards[0].querySelector('.c-watermark').textContent = dataA.name.charAt(0);
+        if (dataA.avatar) {
+            const avatarWrap = cards[0].querySelector('.c-avatar');
+            avatarWrap.innerHTML = `<img src="${dataA.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+        }
+    }
+    
+    // 更新爱人B卡片
+    if (cards[1] && dataB.name) {
+        cards[1].querySelector('.c-name').textContent = dataB.name;
+        cards[1].querySelector('.c-preview').textContent = dataB.sig || '海浪会记得我们说过的每一句话。';
+        cards[1].querySelector('.c-watermark').textContent = dataB.name.charAt(0);
+        if (dataB.avatar) {
+            const avatarWrap = cards[1].querySelector('.c-avatar');
+            avatarWrap.innerHTML = `<img src="${dataB.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+        }
+    }
+    
+    // 3. 同步群聊卡片头像（新增）
+    syncGroupAvatars();
+})();
+
+document.getElementById('loversSettingsBtn').addEventListener('click', function() {
+    openModal('loversEditModal');
+});
+
+document.getElementById('loversEditCancel').addEventListener('click', () => closeModal('loversEditModal'));
+
+document.getElementById('loversEditConfirm').addEventListener('click', function() {
+    const dataA = {
+        avatar: document.getElementById('loverAvatarImgA').src || '',
+        name: document.getElementById('loverNameA').value.trim(),
+        sig: document.getElementById('loverSigA').value.trim()
+    };
+    const dataB = {
+        avatar: document.getElementById('loverAvatarImgB').src || '',
+        name: document.getElementById('loverNameB').value.trim(),
+        sig: document.getElementById('loverSigB').value.trim()
+    };
+    
+    try {
+        localStorage.setItem('lover_a', JSON.stringify(dataA));
+        localStorage.setItem('lover_b', JSON.stringify(dataB));
+    } catch(e) {}
+    
+    // 即时更新卡片显示
+const cards = document.querySelectorAll('.contact-card');
+if (cards[0] && dataA.name) {
+    cards[0].querySelector('.c-name').textContent = dataA.name;
+    cards[0].querySelector('.c-preview').textContent = dataA.sig || '先停一会儿，我想和你说说话。';
+    cards[0].querySelector('.c-watermark').textContent = dataA.name.charAt(0);
+    if (dataA.avatar) {
+        const avatarWrap = cards[0].querySelector('.c-avatar');
+        avatarWrap.innerHTML = `<img src="${dataA.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+}
+if (cards[1] && dataB.name) {
+    cards[1].querySelector('.c-name').textContent = dataB.name;
+    cards[1].querySelector('.c-preview').textContent = dataB.sig || '海浪会记得我们说过的每一句话。';
+    cards[1].querySelector('.c-watermark').textContent = dataB.name.charAt(0);
+    if (dataB.avatar) {
+        const avatarWrap = cards[1].querySelector('.c-avatar');
+        avatarWrap.innerHTML = `<img src="${dataB.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+}
+    closeModal('loversEditModal');
+    
+    // 显示温柔提示
+    const toastMask = document.getElementById('toastMask');
+    toastMask.classList.add('show');
+    setTimeout(() => toastMask.classList.remove('show'), 2600);
+});
+
+// 爱人 A 头像上传
+document.getElementById('loverAvatarA').addEventListener('click', () => document.getElementById('loverAvatarInputA').click());
+document.getElementById('loverAvatarInputA').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX = 300;
+            let w = img.width, h = img.height;
+            if (w > MAX || h > MAX) {
+                if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+                else { w = Math.round(w * MAX / h); h = MAX; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const result = canvas.toDataURL('image/jpeg', 0.7);
+            document.getElementById('loverAvatarImgA').src = result;
+            document.getElementById('loverAvatarImgA').style.display = 'block';
+            document.getElementById('loverAvatarSvgA').style.display = 'none';
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    this.value = '';
+});
+
+// 爱人 B 头像上传
+document.getElementById('loverAvatarB').addEventListener('click', () => document.getElementById('loverAvatarInputB').click());
+document.getElementById('loverAvatarInputB').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX = 300;
+            let w = img.width, h = img.height;
+            if (w > MAX || h > MAX) {
+                if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+                else { w = Math.round(w * MAX / h); h = MAX; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const result = canvas.toDataURL('image/jpeg', 0.7);
+            document.getElementById('loverAvatarImgB').src = result;
+            document.getElementById('loverAvatarImgB').style.display = 'block';
+            document.getElementById('loverAvatarSvgB').style.display = 'none';
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    this.value = '';
+});
+
+// ===== 群聊卡片数据同步 =====
+
+// 初始化群聊数据
+function initGroupCard() {
+    // 1. 同步群名
+    const savedGroupName = localStorage.getItem('group_name');
+    if (savedGroupName) {
+        document.getElementById('groupName').textContent = savedGroupName;
+    }
+    
+    // 2. 同步群聊预览消息
+    const lastGroupMsg = localStorage.getItem('group_last_message');
+    if (lastGroupMsg) {
+        document.getElementById('groupPreview').textContent = lastGroupMsg;
+    }
+    
+    // 3. 同步时间
+    const groupTime = localStorage.getItem('group_last_time');
+    if (groupTime) {
+        document.getElementById('groupTime').textContent = groupTime;
+    }
+    
+    // 4. 同步未读角标
+    const groupUnread = parseInt(localStorage.getItem('group_unread') || '0');
+    const badge = document.getElementById('groupBadge');
+    if (groupUnread > 0) {
+        badge.textContent = groupUnread > 99 ? '99+' : groupUnread;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+    
+    // 5. 同步三个人的头像
+    syncGroupAvatars();
+}
+
+// 同步三个人头像到群聊卡片
+function syncGroupAvatars() {
+    // 我的头像
+    const myAvatar = localStorage.getItem('profile_avatar');
+    const meEl = document.getElementById('groupAvatarMe');
+    if (myAvatar && meEl) {
+        meEl.innerHTML = `<img src="${myAvatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+    
+    // 爱人A头像
+    const loverA = JSON.parse(localStorage.getItem('lover_a') || '{}');
+    const aEl = document.getElementById('groupAvatarA');
+    if (loverA.avatar && aEl) {
+        aEl.innerHTML = `<img src="${loverA.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+    
+    // 爱人B头像
+    const loverB = JSON.parse(localStorage.getItem('lover_b') || '{}');
+    const bEl = document.getElementById('groupAvatarB');
+    if (loverB.avatar && bEl) {
+        bEl.innerHTML = `<img src="${loverB.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+}
+
+// 页面加载时初始化
+initGroupCard();
+
+// 监听头像修改，实时同步到群聊卡片
+window.addEventListener('storage', function(e) {
+    if (e.key === 'profile_avatar' || e.key === 'lover_a' || e.key === 'lover_b') {
+        syncGroupAvatars();
+    }
+});
 </script>
+<!-- 温柔提示弹窗 -->
+<div class="toast-mask" id="toastMask">
+    <div class="toast-box">
+        <div class="toast-icon">
+            <svg viewBox="0 0 24 24">
+                <defs>
+                    <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#A8C8E8;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#E8B4C8;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+        </div>
+        <div class="toast-title">已为你保存</div>
+        <div class="toast-msg">他们的样子，会一直记得。</div>
+    </div>
+</div>
 </body>
 </html>
