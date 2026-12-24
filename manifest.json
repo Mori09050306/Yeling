@@ -1,0 +1,17 @@
+{
+    "name": "夜翎专属",
+    "short_name": "夜翎专属",
+    "id": "/Yeling/",
+    "start_url": "/Yeling/",
+    "scope": "/Yeling/",
+    "display": "standalone",
+    "background_color": "#F7F5F2",
+    "theme_color": "#F7F5F2",
+    "lang": "zh-CN",
+    "icons": [
+        {
+            "src": "./icon.png",
+            "type": "image/png"
+        }
+    ]
+}
