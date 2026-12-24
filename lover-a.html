@@ -40,9 +40,12 @@
 
 <!-- 全站统一的独立运行跳转管理 -->
 <script src="./app.js" defer></script>
-<link rel="apple-touch-icon" href="icon.png">
+
+<!-- Google 字体预连接 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- 页面字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
 
 <style>
@@ -169,7 +172,8 @@ body {
 
 /* ===== 顶部导航 ===== */
 .top-nav {
-    padding: calc(16px + env(safe-area-inset-top)) 20px 12px;
+    /* 顶部安全区域已由 body 统一处理，此处不重复计算 */
+    padding: 16px 20px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
