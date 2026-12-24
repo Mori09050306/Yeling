@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -6,10 +7,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>夜翎专属</title>
 
-    <!-- ===== 新增：让 iOS 全屏运行的核心代码 ===== -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="icon.png">
+<!-- ==========================================
+     夜翎专属 · Web App 独立运行配置
+     ========================================== -->
+
+<!-- iPhone / iPad 独立运行模式 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<!-- iOS 状态栏样式 -->
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent">
+
+<!-- 主屏幕应用名称 -->
+<meta name="apple-mobile-web-app-title"
+      content="夜翎专属">
+
+<!-- 其他支持独立运行的移动浏览器 -->
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- 应用主题颜色 -->
+<meta name="theme-color" content="#F7F5F2">
+
+<!-- 手机主屏幕图标 -->
+<link rel="apple-touch-icon" href="./icon.png">
+
+<!-- 网站图标 -->
+<link rel="icon" type="image/png" href="./icon.png">
+
+<!-- 全站统一的应用配置 -->
+<link rel="manifest" href="./manifest.json">
+
+<!-- 全站统一的独立运行跳转管理 -->
+<script src="./app.js" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

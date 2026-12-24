@@ -4,9 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>潮汐 · 专属</title>
+
+<!-- ==========================================
+     夜翎专属 · Web App 独立运行配置
+     ========================================== -->
+
+<!-- iPhone / iPad 独立运行模式 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<!-- iOS 状态栏样式 -->
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent">
+
+<!-- 主屏幕应用名称 -->
+<meta name="apple-mobile-web-app-title"
+      content="夜翎专属">
+
+<!-- 其他支持独立运行的移动浏览器 -->
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- 应用主题颜色 -->
+<meta name="theme-color" content="#F7F5F2">
+
+<!-- 手机主屏幕图标 -->
+<link rel="apple-touch-icon" href="./icon.png">
+
+<!-- 网站图标 -->
+<link rel="icon" type="image/png" href="./icon.png">
+
+<!-- 全站统一的应用配置 -->
+<link rel="manifest" href="./manifest.json">
+
+<!-- 全站统一的独立运行跳转管理 -->
+<script src="./app.js" defer></script><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
 
@@ -80,12 +110,45 @@ body {
 
 /* 壁纸模糊及半透明遮罩 */
 .wallpaper-layer.has-image::after {
+
+    /* ① 壁纸模糊程度：数值越大越模糊 */
+    --wallpaper-blur: 6px;
+
+    /* ② 壁纸饱和度：数值越大颜色越鲜艳 */
+    --wallpaper-saturation: 0.95;
+
+    /* ③ 壁纸亮度：数值越大壁纸越亮 */
+    --wallpaper-brightness: 1.03;
+
+    /* ④ 浅色遮罩浓度：数值越大壁纸越淡 */
+    --wallpaper-overlay: 0.25;
+
+
+    /* 以下代码不需要修改 */
+
     content: '';
+
     position: absolute;
+
     inset: 0;
-    backdrop-filter: blur(10px) saturate(0.9) brightness(1.05);
-    -webkit-backdrop-filter: blur(10px) saturate(0.9) brightness(1.05);
-    background: rgba(247,245,242,0.35);
+
+    -webkit-backdrop-filter:
+        blur(var(--wallpaper-blur))
+        saturate(var(--wallpaper-saturation))
+        brightness(var(--wallpaper-brightness));
+
+    backdrop-filter:
+        blur(var(--wallpaper-blur))
+        saturate(var(--wallpaper-saturation))
+        brightness(var(--wallpaper-brightness));
+
+    background: rgba(
+        247,
+        245,
+        242,
+        var(--wallpaper-overlay)
+    );
+
     pointer-events: none;
 }
 
