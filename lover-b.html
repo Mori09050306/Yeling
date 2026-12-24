@@ -1,0 +1,4759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>潮汐 · 专属</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    /* 页面基础颜色 */
+    --bg: #F7F5F2;
+    --ink: #1A1A1A;
+    --ink-2: #555;
+    --ink-3: #999;
+    --ink-4: #C8C4BE;
+    --line: rgba(0,0,0,0.07);
+
+    /* 字体 */
+    --serif: 'Noto Serif SC', "STSong", "SimSun", serif;
+    --cormorant: 'Cormorant Garamond', Georgia, serif;
+
+    /* ======================================
+       爱人 B 专属珊瑚红主题
+       ====================================== */
+
+    /* 珊瑚红主色 */
+    --coral: #F47883;
+    --coral-soft: rgba(244,120,131,0.18);
+    --coral-border: rgba(244,120,131,0.32);
+    --coral-stroke: rgba(244,120,131,0.95);
+
+    /* 深浅层次的珊瑚红文字 */
+    --coral-text: #A64050;
+    --coral-label: #AF5360;
+    --coral-days: #D95D6B;
+
+    /* 淡珊瑚红毛玻璃卡片 */
+    --glass-bg: rgba(255,245,246,0.50);
+    --glass-border: rgba(255,255,255,0.85);
+    --glass-blur: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    overflow-x: hidden;
+    padding-top: env(safe-area-inset-top);
+    position: relative;
+}
+
+/* ===== 壁纸背景层（修复全屏显示） ===== */
+.wallpaper-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--bg);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* 壁纸图片：自动适配屏幕，等比例铺满 */
+.wallpaper-layer.has-image {
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+/* 壁纸模糊及半透明遮罩 */
+.wallpaper-layer.has-image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(10px) saturate(0.9) brightness(1.05);
+    -webkit-backdrop-filter: blur(10px) saturate(0.9) brightness(1.05);
+    background: rgba(247,245,242,0.35);
+    pointer-events: none;
+}
+
+/* 页面内容保持在壁纸上方 */
+.page-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== 顶部导航 ===== */
+.top-nav {
+    padding: 16px 20px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.nav-back {
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer; text-decoration: none;
+    color: var(--ink-3); font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    transition: color 0.2s, transform 0.2s; padding: 6px 0;
+}
+.nav-back:hover { color: var(--ink-2); transform: translateX(-2px); }
+.nav-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.nav-settings {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 0.5px solid var(--line);
+    background: rgba(255,255,255,0.4);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.nav-settings:hover { background: rgba(255,255,255,0.7); transform: rotate(45deg); }
+.nav-settings svg { width: 16px; height: 16px; stroke: var(--ink-3); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== 双人展示区 ===== */
+.duo-section {
+    padding: 0 0 44px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.duo-person {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+    position: relative; z-index: 2;
+}
+
+.duo-avatar-wrap { position: relative; width: 88px; height: 88px; }
+.duo-avatar-circle {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 0.8px solid rgba(244,120,131,0.3);
+    background: linear-gradient(145deg, rgba(244,120,131,0.09), rgba(244,120,131,0.03));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 18px rgba(244,120,131,0.10);
+}
+.duo-avatar-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.duo-avatar-circle svg.placeholder { width: 36px; height: 36px; opacity: 0.25; }
+
+.duo-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--ink);
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+.duo-role {
+    font-size: 9px; letter-spacing: 3.5px;
+    text-transform: uppercase; color: var(--ink-4);
+    text-align: center; margin-top: -6px;
+}
+
+.duo-center {
+    flex: 1; min-width: 128px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 4px;
+    position: relative; z-index: 2;
+}
+
+.duo-together-label {
+    font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--ink-4); margin-bottom: 10px; font-family: var(--cormorant);
+}
+
+.duo-days-num {
+    font-family: var(--cormorant);
+    font-size: 70px; font-weight: 300; line-height: 1;
+    color: #000000; letter-spacing: -2px;
+    text-align: center; margin: 0 0 10px;
+    transform: translateY(-9px);
+}
+
+.duo-days-sub { display: flex; align-items: center; gap: 8px; }
+.duo-days-cn { font-family: var(--serif); font-size: 11px; color: var(--ink-4); letter-spacing: 1px; }
+.duo-days-sep { width: 1px; height: 10px; background: var(--ink-4); opacity: 0.4; }
+.duo-days-en { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-4); font-family: var(--cormorant); }
+
+/* ==========================================
+   爱人 B 专属装饰图案
+   透明 PNG + 呼吸闪烁动画
+   ========================================== */
+
+/* 保留原来的呼吸闪烁节奏 */
+@keyframes loverBSymbolBreath {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* TOGETHER 上方专属图案 */
+.lover-b-symbol {
+    position: absolute;
+
+    /* 图案上下位置 */
+    top: -28px;
+
+    /* 水平居中 */
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+
+    /* 图案大小 */
+    width: 26px;
+    height: 26px;
+
+    /* 完整显示原始图片 */
+    display: block;
+    object-fit: contain;
+    object-position: center;
+
+    /* 保留透明背景 */
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    /* 避免影响页面操作 */
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+
+    /* 从图片中心呼吸缩放 */
+    transform-origin: 50% 50%;
+
+    /* 保留原来的3秒呼吸动画 */
+    animation: loverBSymbolBreath 3s ease-in-out infinite;
+}
+
+/* 尊重系统减少动态效果设置 */
+@media (prefers-reduced-motion: reduce) {
+    .lover-b-symbol {
+        animation: none;
+        opacity: 0.85;
+    }
+}
+
+.duo-connector-svg {
+    display: none;
+}
+
+.duo-story-line {
+    position: absolute; bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px; white-space: nowrap;
+}
+.duo-story-line::before, .duo-story-line::after { content: ''; width: 28px; height: 0.5px; background: var(--ink-4); }
+.duo-story-text { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-4); font-family: var(--cormorant); font-style: italic; }
+
+/* ===== 分割线 ===== */
+.ornament-line { display: flex; align-items: center; gap: 10px; padding: 0 24px; margin: 4px 0 20px; }
+.ornament-line::before, .ornament-line::after { content: ''; flex: 1; height: 0.5px; background: var(--line); }
+.ornament-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4); }
+
+/* ===== 今日状态区 ===== */
+.status-section {
+    padding: 0 20px 24px;
+}
+
+/* 日期 */
+.status-date-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.status-date-row::before,
+.status-date-row::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--line);
+}
+
+.status-date-text {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    white-space: nowrap;
+    font-family: var(--cormorant);
+    font-style: italic;
+}
+
+/* 心情和天气：左右两个独立卡片 */
+.status-mood-weather {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 0;
+}
+
+/* 心情、天气、情话共用的毛玻璃效果 */
+.status-item,
+.quote-wrap {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.05);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.05);
+
+    box-shadow:
+        0 4px 16px rgba(190,80,95,0.08),
+        0 1px 3px rgba(190,80,95,0.04),
+        inset 0 1px 0 rgba(255,255,255,0.75);
+}
+
+/* 心情和天气单独卡片 */
+.status-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 0;
+    min-height: 82px;
+    padding: 15px 10px;
+}
+
+/* 图标容器 */
+.status-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* 月亮和天气图标 */
+.status-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: var(--coral-stroke);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* 文字容器 */
+.status-item-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* TODAY'S MOOD 和 WEATHER */
+.status-item-label {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral-label);
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+/* 心情和天气正文 */
+.status-item-value {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--coral-text);
+    letter-spacing: 0.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* 隐藏原来的中间竖线 */
+.status-divider {
+    display: none;
+}
+
+/* 情话毛玻璃卡片 */
+.quote-wrap {
+    position: relative;
+    padding: 20px 24px;
+    min-height: 100px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 左上角装饰引号 */
+.quote-mark {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+
+    font-family: Georgia, serif;
+    font-size: 40px;
+    line-height: 1;
+    color: rgba(244,120,131,0.58);
+
+    font-style: italic;
+    pointer-events: none;
+}
+
+/* 情话正文 */
+.quote-text {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--coral-text);
+    line-height: 2.1;
+    letter-spacing: 0.5px;
+    font-style: italic;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* 小屏手机适配 */
+@media (max-width: 360px) {
+    .status-section {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .status-mood-weather {
+        gap: 8px;
+    }
+
+    .status-item {
+        gap: 6px;
+        padding: 13px 6px;
+        min-height: 76px;
+    }
+
+    .status-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .status-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .status-item-label {
+        font-size: 8px;
+        letter-spacing: 0.8px;
+    }
+
+    .status-item-value {
+        font-size: 14px;
+    }
+
+    .quote-wrap {
+        padding: 18px 16px;
+    }
+
+    .quote-text {
+        font-size: 13px;
+    }
+}
+
+/* ==========================================
+   照片胶片区
+   竖向长方形照片 + 复古胶片效果
+   ========================================== */
+
+.film-section {
+    padding: 0 0 28px;
+    overflow: hidden;
+}
+
+/* PHOTOS 标题 */
+.film-section-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    padding: 0 24px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.film-section-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--line);
+}
+
+/* 胶片展示区外层 */
+.film-strip-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* ==========================================
+   胶片尺寸统一设置
+   以后调整尺寸只需要修改这里
+   ========================================== */
+
+.film-strip {
+    /* 每一格胶片的左右宽度 */
+    --film-frame-width: 112px;
+
+    /* 照片实际展示高度 */
+    --film-photo-height: 140px;
+
+    /* 上下齿孔各自的高度 */
+    --film-hole-height: 13px;
+
+    /* 照片左右各自的边距 */
+    --film-side-gap: 3px;
+
+    display: flex;
+    gap: 0;
+    width: max-content;
+
+    /* 保留原来的自动滚动速度 */
+    animation: filmRoll 24s linear infinite;
+}
+
+/* 胶片自动循环滚动 */
+@keyframes filmRoll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+/* ==========================================
+   单格胶片外框
+   总高度 = 照片高度 + 上下齿孔高度
+   ========================================== */
+
+.film-frame {
+    position: relative;
+
+    width: var(--film-frame-width);
+
+    height: calc(
+        var(--film-photo-height)
+        + var(--film-hole-height)
+        + var(--film-hole-height)
+    );
+
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #1c1a18;
+}
+
+/* 胶片上下黑色齿孔区域 */
+.film-strip-top,
+.film-strip-bottom {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    height: var(--film-hole-height);
+
+    background: #111;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 上方齿孔 */
+.film-strip-top {
+    top: 0;
+}
+
+/* 下方齿孔 */
+.film-strip-bottom {
+    bottom: 0;
+}
+
+/* 胶片小孔 */
+.film-hole {
+    width: 7px;
+    height: 5px;
+    border-radius: 1.5px;
+    background: #3a3835;
+}
+
+/* ==========================================
+   照片展示容器
+   只在这里扣除一次齿孔和左右边距
+   ========================================== */
+
+.film-frame-slot {
+    position: absolute;
+
+    left: var(--film-side-gap);
+    right: var(--film-side-gap);
+
+    top: var(--film-hole-height);
+    bottom: var(--film-hole-height);
+
+    overflow: hidden;
+    background: #2c2a28;
+
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+/* ==========================================
+   未上传照片时的占位区域
+   ========================================== */
+
+.film-photo-empty {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: #2c2a28;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: opacity 0.25s ease;
+}
+
+/* 未上传照片时的图片图标 */
+.film-photo-empty svg {
+    width: 22px;
+    height: 22px;
+
+    stroke: #666;
+    fill: none;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    opacity: 0.5;
+}
+
+/* ==========================================
+   已上传照片的实际显示区域
+   完整填充照片容器，不再重复扣除边距
+   ========================================== */
+
+.film-photo-img {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center center;
+
+    display: block;
+
+    cursor: pointer;
+
+    user-select: none;
+    -webkit-user-drag: none;
+
+    transition: opacity 0.25s ease;
+}
+
+/* 鼠标悬停时的反馈 */
+.film-frame-slot:hover .film-photo-empty {
+    opacity: 0.75;
+}
+
+.film-frame-slot:hover .film-photo-img {
+    opacity: 0.85;
+}
+
+/* ==========================================
+   照片悬停遮罩
+   ========================================== */
+
+.film-photo-hover {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0,0,0,0.32);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+
+    transition: opacity 0.25s ease;
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+.film-frame-slot:hover .film-photo-hover {
+    opacity: 1;
+}
+
+/* 添加照片及编辑照片图标 */
+.film-photo-hover svg {
+    width: 20px;
+    height: 20px;
+
+    stroke: rgba(255,255,255,0.9);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ===== 相册弹窗 ===== */
+#photoModal .modal-box {
+    width: calc(100% - 40px);
+    max-width: 400px;
+    padding: 28px 22px 22px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+#photoModal .modal-box::-webkit-scrollbar { display: none; }
+
+/* ==========================================
+   相册弹窗优化
+   标题 + 更换照片按钮
+   ========================================== */
+
+/* 标题和更换照片按钮横向排列 */
+.photo-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+/* 照片编号标题 */
+.photo-title-row .modal-title {
+    margin-bottom: 0;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+/* 更换照片按钮 */
+.photo-replace-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    flex-shrink: 0;
+
+    min-height: 34px;
+    padding: 7px 13px;
+
+    border: 0.5px solid rgba(244,120,131,0.38);
+    border-radius: 18px;
+
+    background: rgba(244,120,131,0.07);
+    color: #AF5360;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 400;
+
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* 更换照片图标 */
+.photo-replace-btn svg {
+    width: 15px;
+    height: 15px;
+
+    flex-shrink: 0;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    transition: transform 0.35s ease;
+}
+
+/* 鼠标悬停效果 */
+.photo-replace-btn:hover {
+    background: rgba(244,120,131,0.14);
+    border-color: rgba(244,120,131,0.68);
+    color: #A64050;
+
+    box-shadow: 0 3px 10px rgba(244,120,131,0.12);
+}
+
+/* 鼠标悬停时图标轻微旋转 */
+.photo-replace-btn:hover svg {
+    transform: rotate(45deg);
+}
+
+/* 点击反馈 */
+.photo-replace-btn:active {
+    transform: scale(0.95);
+}
+
+/* 底部三个操作按钮 */
+#photoModal .modal-btns {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 8px;
+    margin-top: 22px;
+}
+
+/* 没有已保存照片时，底部只显示两个按钮 */
+#photoModal .modal-btns.no-photo {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+}
+
+/* 相册弹窗底部按钮文字 */
+#photoModal .modal-btn {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+/* 删除照片按钮 */
+#photoRemoveBtn {
+    color: #B97B7B;
+    border-color: rgba(185,123,123,0.3);
+    background: rgba(185,123,123,0.035);
+}
+
+#photoRemoveBtn:hover {
+    color: #AC6262;
+    border-color: rgba(185,123,123,0.55);
+    background: rgba(185,123,123,0.08);
+}
+
+/* 图片加载期间按钮状态 */
+#photoModal button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* 小屏手机适配 */
+@media (max-width: 360px) {
+    .photo-title-row {
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .photo-title-row .modal-title {
+        font-size: 19px;
+    }
+
+    .photo-replace-btn {
+        padding: 7px 10px;
+        font-size: 10px;
+        gap: 5px;
+    }
+
+    .photo-replace-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    #photoModal .modal-btns {
+        gap: 6px;
+    }
+
+    #photoModal .modal-btn {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+}
+
+/* 图片完整预览区 */
+.photo-full-preview {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    border-radius: 10px;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    background: #1c1a18;
+    margin-bottom: 16px;
+    cursor: default;
+    /* 高度随图片内容自适应，最大限高 */
+    max-height: 320px;
+}
+
+.photo-full-preview-inner {
+    position: relative;
+    display: inline-block;
+    min-width: 100%;
+}
+
+.photo-full-preview-inner img {
+    display: block;
+    /* 宽度至少撑满容器，但允许横向超出（可滚动） */
+    max-width: none;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* 裁剪选框 */
+.crop-selector {
+    position: absolute;
+    border: 1.5px solid rgba(255,255,255,0.9);
+    box-shadow:
+        0 0 0 9999px rgba(0,0,0,0.42),
+        0 0 12px rgba(244,120,131,0.35);
+    cursor: move;
+    touch-action: none;
+    box-sizing: border-box;
+}
+
+/* 裁剪框四角装饰 */
+.crop-selector::before,
+.crop-selector::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: rgba(244,120,131,0.9);
+    border-style: solid;
+}
+.crop-selector::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+}
+.crop-selector::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+}
+
+/* 裁剪提示文字 */
+.crop-hint {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--ink-4);
+    text-align: center;
+    margin-bottom: 14px;
+    font-family: var(--serif);
+    font-style: italic;
+}
+
+/* 相册压缩选项 */
+.photo-compress-row {
+    margin-bottom: 4px;
+}
+
+/* ===== 功能区 ===== */
+.features-section { padding: 0 16px 32px; }
+.features-section-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-4); padding: 0 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.features-section-label::after { content: ''; flex: 1; height: 0.5px; background: var(--line); }
+
+.features-pager {
+    position: relative;
+    overflow: hidden;
+
+    /* 允许上下滚动，横向操作交给分页滑动 */
+    touch-action: pan-y;
+
+    /* 电脑端提示可以拖动 */
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.features-pager.is-dragging {
+    cursor: grabbing;
+}
+.features-pages { display: flex; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); will-change: transform; }
+.features-page { min-width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 10px; padding: 4px 4px 8px; }
+
+.feat-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+.feat-item:active { transform: scale(0.92); }
+.feat-item:hover { transform: translateY(-3px); }
+
+.feat-icon { width: 60px; height: 60px; border-radius: 17px; background: rgba(255,255,255,0.68); border: 0.5px solid rgba(244,120,131,0.18); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 12px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(255,255,255,0.85) inset; transition: all 0.3s ease; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); flex-shrink: 0; }
+.feat-item:hover .feat-icon { background: rgba(255,255,255,0.9); box-shadow: 0 6px 20px rgba(244,120,131,0.18), 0 0 0 0.5px rgba(255,255,255,0.9) inset; border-color: rgba(244,120,131,0.32); }
+.feat-icon svg { width: 26px; height: 26px; stroke: rgba(244,120,131,0.95); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0; }
+.feat-label { font-size: 11px; color: var(--ink-3); letter-spacing: 0.5px; text-align: center; line-height: 1.4; }
+
+.pager-dots { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+.pager-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-4); transition: all 0.3s ease; cursor: pointer; }
+.pager-dot.active { width: 16px; border-radius: 3px; background: rgba(244,120,131,0.8); }
+
+/* ===== 页脚 ===== */
+.page-footer { padding: 20px 24px calc(env(safe-area-inset-bottom) + 32px); border-top: 0.5px solid var(--line); display: flex; justify-content: space-between; align-items: flex-end; }
+.footer-l { font-size: 10px; color: var(--ink-4); line-height: 1.8; letter-spacing: 0.5px; }
+.footer-r { font-family: var(--cormorant); font-style: italic; font-size: 11px; color: var(--ink-4); text-align: right; line-height: 1.6; }
+
+/* ===== 入场动画 ===== */
+.fade-up { opacity: 0; transform: translateY(14px); animation: fadeUp 0.6s ease forwards; }
+.fade-up:nth-child(1) { animation-delay: 0.05s; }
+.fade-up:nth-child(2) { animation-delay: 0.12s; }
+.fade-up:nth-child(3) { animation-delay: 0.19s; }
+.fade-up:nth-child(4) { animation-delay: 0.26s; }
+.fade-up:nth-child(5) { animation-delay: 0.33s; }
+.fade-up:nth-child(6) { animation-delay: 0.40s; }
+.fade-up:nth-child(7) { animation-delay: 0.47s; }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* ===== 弹窗通用 ===== */
+.modal-mask { position: fixed; inset: 0; background: rgba(20,18,16,0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.modal-mask.open { opacity: 1; pointer-events: all; }
+.modal-box { background: #F7F5F2; border: 0.5px solid rgba(0,0,0,0.08); border-radius: 20px; padding: 32px 28px 24px; width: calc(100% - 48px); max-width: 380px; transform: translateY(24px) scale(0.97); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 24px 60px rgba(0,0,0,0.12); }
+.modal-mask.open .modal-box { transform: translateY(0) scale(1); }
+.modal-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 20px; display: block; }
+.modal-title { font-family: var(--cormorant); font-style: italic; font-size: 22px; font-weight: 300; color: var(--ink); margin-bottom: 20px; }
+.modal-ornament { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+.modal-ornament::before, .modal-ornament::after { content: ''; flex: 1; height: 0.5px; background: var(--line); }
+.modal-ornament-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4); }
+/* ===== 壁纸弹窗底部按钮 ===== */
+.modal-btns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 24px;
+}
+
+/* 三个按钮的通用样式 */
+.modal-btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 3px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+
+    border-radius: 20px;
+    border: 0.5px solid rgba(0,0,0,0.12);
+    background: transparent;
+    color: #777;
+
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* 清除壁纸按钮 */
+#wallpaperClear {
+    letter-spacing: 0.5px;
+}
+
+/* 按钮悬停效果 */
+.modal-btn:hover {
+    color: var(--ink-2);
+    border-color: var(--ink-3);
+}
+
+/* 确认按钮 */
+.modal-btn.primary {
+    background: var(--ink);
+    color: #F7F5F2;
+    border-color: var(--ink);
+}
+
+.modal-btn.primary:hover {
+    background: #333;
+}
+
+/* 点击时的轻微缩放反馈 */
+.modal-btn:active {
+    transform: scale(0.96);
+}
+
+/* 壁纸弹窗手机端适配 */
+#wallpaperModal .modal-box {
+    width: calc(100% - 40px);
+    max-width: 380px;
+    min-width: 0;
+    padding: 28px 20px 22px;
+
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* 小屏手机进一步缩小按钮间距 */
+@media (max-width: 360px) {
+    #wallpaperModal .modal-box {
+        width: calc(100% - 32px);
+        padding: 24px 16px 20px;
+    }
+
+    .modal-btns {
+        gap: 6px;
+        margin-top: 20px;
+    }
+
+    .modal-btn {
+        min-height: 38px;
+        padding: 0 2px;
+        font-size: 10px;
+        letter-spacing: 0.4px;
+    }
+
+    #wallpaperClear {
+        letter-spacing: 0;
+    }
+}
+
+/* ===== 壁纸弹窗专有 ===== */
+.wallpaper-preview {
+    width: 100%; height: 110px; border-radius: 12px; overflow: hidden;
+    border: 0.5px solid rgba(0,0,0,0.08); margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(244,120,131,0.1), rgba(244,120,131,0.05));
+    cursor: pointer; transition: all 0.3s; position: relative;
+}
+.wallpaper-preview:hover { border-color: rgba(244,120,131,0.4); }
+.wallpaper-preview img { width: 100%; height: 100%; object-fit: cover; }
+.wallpaper-preview-hint { font-size: 11px; color: var(--ink-4); letter-spacing: 1px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wallpaper-preview-hint svg { width: 24px; height: 24px; stroke: var(--ink-4); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 压缩选项 */
+.compress-label {
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--ink-4); margin-bottom: 10px; display: block;
+}
+.compress-options {
+    display: flex; gap: 10px; margin-bottom: 4px;
+}
+.compress-opt {
+    flex: 1;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    background: transparent;
+}
+.compress-opt:hover {
+    border-color: var(--ink-4);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+.compress-opt.selected {
+    border-color: rgba(244,120,131,0.7);
+    background: rgba(244,120,131,0.06);
+}
+.compress-opt-size {
+    font-family: var(--cormorant);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 3px;
+    line-height: 1;
+}
+.compress-opt-label {
+    font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 5px;
+}
+.compress-opt-desc {
+    font-size: 9px; color: var(--ink-4);
+    font-family: var(--serif); font-style: italic;
+    line-height: 1.5;
+}
+.compress-opt.selected .compress-opt-size { color: rgba(244,120,131,0.95); }
+.compress-opt.selected .compress-opt-label { color: rgba(244,120,131,0.8); }
+
+/* Toast */
+.mini-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px); background: rgba(26,26,26,0.85); color: rgba(247,245,242,0.9); font-family: var(--serif); font-size: 13px; letter-spacing: 1px; padding: 10px 22px; border-radius: 20px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); z-index: 2000; white-space: nowrap; }
+.mini-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ==========================================
+   外观设置升级
+   日期字号、自定义文字颜色、分割线颜色
+   ========================================== */
+
+/* ===== 放大 OUR STORY 和今日日期 ===== */
+.duo-story-text {
+    font-size: 13px;
+    letter-spacing: 1.3px;
+    line-height: 1.5;
+}
+
+.duo-story-line {
+    width: calc(100% - 32px);
+    justify-content: center;
+    gap: 10px;
+}
+
+.duo-story-line::before,
+.duo-story-line::after {
+    flex: 0 1 28px;
+    min-width: 8px;
+}
+
+.status-date-text {
+    font-size: 13px;
+    letter-spacing: 1.4px;
+    line-height: 1.5;
+}
+
+/* 小屏手机日期适配 */
+@media (max-width: 360px) {
+    .duo-story-text {
+        font-size: 12px;
+        letter-spacing: 0.8px;
+    }
+
+    .status-date-text {
+        font-size: 12px;
+        letter-spacing: 0.9px;
+    }
+
+    .duo-story-line {
+        gap: 6px;
+    }
+
+    .status-date-row {
+        gap: 6px;
+    }
+}
+
+/* ==========================================
+   仅控制指定区域的自定义颜色
+   不修改全局原有颜色变量
+   ========================================== */
+
+/* 红框中允许修改颜色的文字 */
+.page-content.has-detail-color .duo-role,
+.page-content.has-detail-color .duo-days-cn,
+.page-content.has-detail-color .duo-days-en,
+.page-content.has-detail-color .duo-story-text,
+.page-content.has-detail-color .status-date-text,
+.page-content.has-detail-color .film-section-label,
+.page-content.has-detail-color .features-section-label,
+.page-content.has-detail-color .feat-label,
+.page-content.has-detail-color .footer-l,
+.page-content.has-detail-color .footer-r,
+.page-content.has-detail-color #footerName {
+    color: var(--detail-color);
+}
+
+/* 新增可自定义颜色的区域 */
+
+/* BACK 和 TOGETHER 文字 */
+.page-content.has-detail-color .nav-back,
+.page-content.has-detail-color .duo-together-label {
+    color: var(--detail-color);
+}
+
+/* BACK 左侧箭头 */
+.page-content.has-detail-color .nav-back svg {
+    stroke: var(--detail-color);
+}
+
+/* 设置按钮的齿轮图标和圆形边框 */
+.page-content.has-detail-color .nav-settings {
+    border-color: var(--detail-color);
+}
+
+.page-content.has-detail-color .nav-settings svg {
+    stroke: var(--detail-color);
+}
+
+/* BACK 鼠标悬停时仍然使用所选颜色 */
+.page-content.has-detail-color .nav-back:hover {
+    color: var(--detail-color);
+}
+
+/* 陪伴的日子中间的小竖线 */
+.page-content.has-detail-color .duo-days-sep {
+    background: var(--detail-color);
+    opacity: 1;
+}
+
+/* OUR STORY 左右两条短线 */
+.page-content.has-detail-color .duo-story-line::before,
+.page-content.has-detail-color .duo-story-line::after {
+    background: var(--detail-color);
+}
+
+/* 页面中所有三圆点分割线 */
+.page-content.has-detail-color .ornament-line::before,
+.page-content.has-detail-color .ornament-line::after {
+    background: var(--detail-color);
+}
+
+/* 分割线中间的三个圆点 */
+.page-content.has-detail-color .ornament-dot {
+    background: var(--detail-color);
+}
+
+/* 今日日期左右两条线 */
+.page-content.has-detail-color .status-date-row::before,
+.page-content.has-detail-color .status-date-row::after {
+    background: var(--detail-color);
+}
+
+/* PHOTOS 和 FEATURES 右边的线 */
+.page-content.has-detail-color .film-section-label::after,
+.page-content.has-detail-color .features-section-label::after {
+    background: var(--detail-color);
+}
+
+/* 最下方页脚的横线 */
+.page-content.has-detail-color .page-footer {
+    border-top-color: var(--detail-color);
+}
+
+/* 功能区分页指示点 */
+.page-content.has-detail-color .pager-dot {
+    background: var(--detail-color);
+}
+
+/* ===== 颜色切换过渡动画 ===== */
+.duo-role,
+.duo-days-cn,
+.duo-days-en,
+.duo-story-text,
+.status-date-text,
+.film-section-label,
+.features-section-label,
+.feat-label,
+.footer-l,
+.footer-r,
+#footerName,
+.nav-back,
+.duo-together-label,
+.nav-settings svg {
+    transition: color 0.35s ease,
+                stroke 0.35s ease;
+}
+
+.nav-settings {
+    transition:
+        color 0.35s ease,
+        border-color 0.35s ease,
+        background 0.3s ease,
+        transform 0.3s ease;
+}
+
+.duo-days-sep,
+.duo-story-line::before,
+.duo-story-line::after,
+.ornament-line::before,
+.ornament-line::after,
+.ornament-dot,
+.status-date-row::before,
+.status-date-row::after,
+.film-section-label::after,
+.features-section-label::after {
+    transition: background-color 0.35s ease,
+                opacity 0.35s ease;
+}
+
+.page-footer {
+    transition: border-color 0.35s ease;
+}
+
+/* ==========================================
+   新版外观设置弹窗
+   ========================================== */
+
+#wallpaperModal .modal-box {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+#wallpaperModal .modal-box::-webkit-scrollbar {
+    display: none;
+}
+
+/* 关闭时避免隐藏的输入框获得焦点 */
+#wallpaperModal:not(.open) {
+    visibility: hidden;
+    transition: opacity 0.35s ease,
+                visibility 0s linear 0.35s;
+}
+
+#wallpaperModal.open {
+    visibility: visible;
+}
+
+/* 设置弹窗顶部标题 */
+#wallpaperModal .modal-label {
+    margin-bottom: 16px;
+}
+
+/* ===== 壁纸/颜色切换栏 ===== */
+.settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 4px;
+
+    padding: 4px;
+    margin-bottom: 20px;
+
+    background: rgba(0,0,0,0.035);
+    border: 0.5px solid rgba(0,0,0,0.045);
+    border-radius: 14px;
+}
+
+.settings-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 4px;
+
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: #999;
+
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.2s ease;
+}
+
+.settings-tab svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+/* 选中的设置分页 */
+.settings-tab.active {
+    background: rgba(255,255,255,0.95);
+    color: #BD485A;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,0.055),
+        0 0 0 0.5px rgba(244,120,131,0.16);
+}
+
+.settings-tab:active {
+    transform: scale(0.96);
+}
+
+/* 分页隐藏 */
+.settings-panel[hidden] {
+    display: none !important;
+}
+
+/* 分页切换动画 */
+.settings-panel:not([hidden]) {
+    animation: settingsPanelIn 0.32s ease both;
+}
+
+@keyframes settingsPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 缩小一点装饰线和标题之间的距离 */
+#wallpaperModal .modal-ornament {
+    margin-bottom: 20px;
+}
+
+#wallpaperModal .modal-title {
+    margin-bottom: 18px;
+}
+
+/* ===== 颜色设置小标题 ===== */
+.color-section-label {
+    display: block;
+
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
+    color: #929292;
+    margin-bottom: 10px;
+}
+
+/* ===== 颜色选项 ===== */
+.color-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.color-option {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    min-width: 0;
+    padding: 14px 2px 12px;
+
+    border: 0.5px solid rgba(0,0,0,0.10);
+    border-radius: 13px;
+    background: transparent;
+
+    color: #888;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        background 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.color-option:hover {
+    border-color: rgba(244,120,131,0.55);
+    transform: translateY(-2px);
+}
+
+.color-option:active {
+    transform: scale(0.95);
+}
+
+/* 被选中的颜色 */
+.color-option.selected {
+    border-color: rgba(244,120,131,0.85);
+    background: rgba(244,120,131,0.09);
+    color: #BD485A;
+
+    box-shadow: 0 3px 12px rgba(244,120,131,0.10);
+}
+
+/* 选中的小标记 */
+.color-option.selected::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+
+    background: var(--coral);
+
+    animation: colorDotIn 0.25s ease both;
+}
+
+@keyframes colorDotIn {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 颜色圆球 */
+.color-swatch {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.09);
+
+    box-shadow:
+        0 2px 6px rgba(0,0,0,0.055),
+        inset 0 1px 1px rgba(255,255,255,0.18);
+
+    transition: transform 0.25s ease;
+}
+
+.color-option.selected .color-swatch {
+    transform: scale(1.1);
+}
+
+/* 纯黑 */
+.color-black {
+    background: #000000;
+}
+
+/* 纯白 */
+.color-white {
+    background: #FFFFFF;
+}
+
+/* 爱人 B 专属珊瑚红 */
+.color-coral {
+    background: var(--coral);
+}
+
+/* 自定义彩色圆球 */
+.color-custom {
+    background: conic-gradient(
+        #F2A6BC,
+        #F5CE9C,
+        #B4D8AE,
+        #87C6E8,
+        #B9A5E5,
+        #F2A6BC
+    );
+}
+
+/* 系统颜色选择器覆盖自定义区域 */
+#detailColorPicker {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+    cursor: pointer;
+
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* 键盘操作时显示焦点 */
+.color-option:focus-within {
+    outline: 1px solid rgba(244,120,131,0.7);
+    outline-offset: 2px;
+}
+
+/* ===== 自定义颜色代码输入框 ===== */
+.color-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 46px;
+    padding: 0 14px;
+
+    background: rgba(255,255,255,0.55);
+    border: 0.5px solid rgba(0,0,0,0.10);
+    border-radius: 12px;
+
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.color-input-wrap:focus-within {
+    background: rgba(255,255,255,0.9);
+    border-color: rgba(244,120,131,0.8);
+    box-shadow: 0 0 0 3px rgba(244,120,131,0.08);
+}
+
+/* 输入框左侧颜色预览 */
+.color-input-dot {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: #C8C4BE;
+    border: 1px solid rgba(0,0,0,0.10);
+
+    transition: background-color 0.2s ease;
+}
+
+/* 色号输入框 */
+#detailColorHex {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+
+    background: transparent;
+    border: 0;
+    outline: none;
+
+    padding: 10px 0;
+
+    font-family: "Courier New", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+
+    color: #444;
+    text-transform: uppercase;
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#detailColorHex::placeholder {
+    color: #B9B9B9;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: none;
+}
+
+/* 色号下方提示 */
+.color-input-hint {
+    min-height: 17px;
+    margin: 7px 2px 15px;
+
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+    line-height: 1.6;
+}
+
+.color-input-hint.error {
+    color: #BA6868;
+}
+
+/* ===== 颜色效果预览 ===== */
+.color-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 13px;
+    overflow: hidden;
+
+    color: #C8C4BE;
+    transition: color 0.25s ease;
+}
+
+.color-preview-half {
+    min-width: 0;
+    min-height: 86px;
+
+    padding: 14px 10px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* 浅色背景预览 */
+.color-preview-light {
+    background: linear-gradient(
+        145deg,
+        #FCFBF9,
+        #E8E6E3
+    );
+}
+
+/* 深色背景预览 */
+.color-preview-dark {
+    background: linear-gradient(
+        145deg,
+        #565C67,
+        #282C35
+    );
+}
+
+.color-preview-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    gap: 5px;
+}
+
+.color-preview-line::before,
+.color-preview-line::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+}
+
+.color-preview-line i {
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.color-preview-text {
+    font-family: var(--cormorant);
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+
+.color-preview-cn {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+/* 颜色设置按钮 */
+#colorPanel .modal-btn {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+#colorConfirm:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* ===== 小屏手机适配 ===== */
+@media (max-width: 360px) {
+    .settings-tab {
+        font-size: 11px;
+        gap: 5px;
+        letter-spacing: 0.5px;
+    }
+
+    .color-options {
+        gap: 6px;
+    }
+
+    .color-option {
+        padding: 12px 1px 10px;
+        font-size: 10px;
+        gap: 7px;
+    }
+
+    .color-swatch {
+        width: 24px;
+        height: 24px;
+    }
+
+    .color-preview-half {
+        min-height: 78px;
+        padding: 12px 8px;
+    }
+
+    .color-preview-text {
+        font-size: 12px;
+        letter-spacing: 1px;
+    }
+
+    #wallpaperModal .modal-title {
+        font-size: 20px;
+    }
+
+    #colorPanel .modal-btn {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+}
+
+/* 减少动态效果的系统设置 */
+@media (prefers-reduced-motion: reduce) {
+    .settings-panel:not([hidden]),
+    .color-option.selected::after {
+        animation: none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="wallpaper-layer" id="wallpaperLayer"></div>
+
+<div class="page-content">
+
+<!-- 顶部导航 -->
+<nav class="top-nav fade-up">
+    <a class="nav-back" href="index.html">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+    </a>
+    <div class="nav-settings" id="settingsBtn" title="壁纸设置">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+    </div>
+</nav>
+
+<!-- 双人展示区 -->
+<section class="duo-section fade-up">
+    <svg class="duo-connector-svg" viewBox="0 0 320 110" fill="none">
+        <ellipse cx="160" cy="55" rx="148" ry="40" stroke="rgba(244,120,131,0.25)" stroke-width="0.8" stroke-dasharray="5 6"/>
+    </svg>
+
+    <div class="duo-person" style="margin-left:20px;">
+        <div class="duo-avatar-wrap">
+            <div class="duo-avatar-circle" id="duoAvatarMe">
+                <img id="duoImgMe" src="" alt="" style="display:none;">
+                <svg class="placeholder" viewBox="0 0 80 80" fill="none" stroke="#AAA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="40" cy="28" r="13"/>
+                    <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+                </svg>
+            </div>
+        </div>
+        <div class="duo-name" id="duoNameMe">晚雪</div>
+        <div class="duo-role">ME</div>
+    </div>
+
+    <!-- ===== 双人展示区中间部分 ===== -->
+<div class="duo-center">
+
+    <!-- 爱人 B 专属珊瑚红图案 -->
+    <img
+    class="lover-b-symbol"
+    src="./lover-b-symbol.png"
+    alt=""
+    aria-hidden="true"
+    draggable="false"
+>
+
+    <!-- TOGETHER 文字 -->
+    <div class="duo-together-label">Together</div>
+
+    <!-- 在一起天数 -->
+    <div class="duo-days-num" id="duoDaysNum">365</div>
+
+    <!-- 陪伴的日子 -->
+    <div class="duo-days-sub">
+        <span class="duo-days-cn">陪伴的日子</span>
+        <span class="duo-days-sep"></span>
+        <span class="duo-days-en">Days</span>
+    </div>
+
+</div>
+
+    <div class="duo-person" style="margin-right:20px;">
+        <div class="duo-avatar-wrap">
+            <div class="duo-avatar-circle" id="duoAvatarA">
+                <img id="duoImgA" src="" alt="" style="display:none;">
+                <svg class="placeholder" viewBox="0 0 80 80" fill="none" stroke="#AAA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="40" cy="28" r="13"/>
+                    <path d="M14 72c0-14.4 11.6-26 26-26h0c14.4 0 26 11.6 26 26"/>
+                </svg>
+            </div>
+        </div>
+        <div class="duo-name" id="duoNameA">潮汐</div>
+        <div class="duo-role">HIM</div>
+    </div>
+
+    <div class="duo-story-line">
+        <span class="duo-story-text">OUR STORY · <span id="storyDate">2024年01月01日</span></span>
+    </div>
+</section>
+
+<!-- 分割线 -->
+<div class="ornament-line fade-up">
+    <div class="ornament-dot"></div><div class="ornament-dot"></div><div class="ornament-dot"></div>
+</div>
+
+<!-- 今日状态区 -->
+<section class="status-section fade-up">
+    <div class="status-date-row">
+        <span class="status-date-text" id="statusDate">21 December 2026 · Today</span>
+    </div>
+    <div class="status-mood-weather">
+        <div class="status-item">
+            <div class="status-icon">
+                <svg viewBox="0 0 40 40" fill="none" stroke="rgba(244,120,131,0.75)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M28 6C18 7 13 14 14 22C15 29 22 33 30 30C25 36 13 36 8 28C2 19 8 6 20 5C23 4 26 5 28 6Z"/>
+                    <path d="M29 9Q29 16 35 16Q29 16 29 23Q29 16 23 16Q29 16 29 9Z"/>
+                    <path d="M10 8V13M7.5 10.5H12.5M34 26V30M32 28H36"/>
+                </svg>
+            </div>
+            <div class="status-item-info">
+                <div class="status-item-label">Today's Mood</div>
+                <div class="status-item-value">想念</div>
+            </div>
+        </div>
+        <div class="status-divider"></div>
+        <div class="status-item">
+            <div class="status-icon">
+                <svg viewBox="0 0 40 40" fill="none" stroke="rgba(244,120,131,0.75)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 28H30C40 28 39 17 31 17C29 7 15 7 13 18C4 15 1 28 10 28Z"/>
+                    <path d="M7 33H26M29 33H33M9 12A8 8 0 0 1 22 7M8 4L10 7M4 10L7 11M16 2V5M23 4L22 6"/>
+                </svg>
+            </div>
+            <div class="status-item-info">
+                <div class="status-item-label">Weather</div>
+                <div class="status-item-value">多云 · 18°C</div>
+            </div>
+        </div>
+    </div>
+    <div class="quote-wrap">
+        <span class="quote-mark">"</span>
+        <div class="quote-text" id="quoteText">
+            如果时间可以被收藏，<br>
+            我想留下每一个与你相遇的黄昏。
+        </div>
+    </div>
+</section>
+
+<!-- 分割线 -->
+<div class="ornament-line fade-up">
+    <div class="ornament-dot"></div><div class="ornament-dot"></div><div class="ornament-dot"></div>
+</div>
+
+<!-- 照片胶片区 -->
+<section class="film-section fade-up">
+    <div class="film-section-label">Photos</div>
+    <div class="film-strip-wrap">
+        <div class="film-strip" id="filmStrip">
+            <!-- JS动态渲染，此处保留占位 -->
+        </div>
+    </div>
+</section>
+
+<!-- 分割线 -->
+<div class="ornament-line fade-up">
+    <div class="ornament-dot"></div><div class="ornament-dot"></div><div class="ornament-dot"></div>
+</div>
+
+<!-- 功能区 -->
+<section class="features-section fade-up">
+    <div class="features-section-label">Features</div>
+    <div class="features-pager">
+        <div class="features-pages" id="featuresPages">
+            <div class="features-page">
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="15" x2="13" y2="15"/></svg></div><span class="feat-label">字卡库</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><span class="feat-label">聊天</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="19" cy="7" r="2.5"/><path d="M21.5 14.5a4.5 4.5 0 0 1 2 3.5"/><circle cx="5" cy="7" r="2.5"/><path d="M2.5 14.5a4.5 4.5 0 0 0-2 3.5"/></svg></div><span class="feat-label">朋友圈</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><span class="feat-label">信箱</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div><span class="feat-label">传讯</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><span class="feat-label">陪伴</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 21.7C9 19.5 2 15 2 9a6 6 0 0 1 10-4.47A6 6 0 0 1 22 9c0 6-7 10.5-10 12.7z"/><path d="M9 11.5l2 2 4-4" stroke-width="1.6"/></svg></div><span class="feat-label">关怀</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.5" r="1.3" fill="rgba(244,120,131,0.7)" stroke="none"/><circle cx="18.5" cy="13.5" r="1.3" fill="rgba(244,120,131,0.7)" stroke="none"/></svg></div><span class="feat-label">一起玩</span></div>
+            </div>
+            <div class="features-page">
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="18.7" y2="18.7"/><line x1="5.3" y1="18.7" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="18.7" y2="5.3"/></svg></div><span class="feat-label">感知</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M19 12.5A8 8 0 1 1 10.5 4 6 6 0 0 0 19 12.5Z" fill="rgba(244,120,131,0.08)" stroke="rgba(244,120,131,0.95)" stroke-width="1.5"/><line x1="18" y1="4" x2="14" y2="8" stroke="rgba(244,120,131,0.95)" stroke-width="1.3"/><line x1="20" y1="7" x2="17" y2="10" stroke="rgba(244,120,131,0.7)" stroke-width="1"/><circle cx="20" cy="4" r="1" fill="rgba(244,120,131,0.95)" stroke="none"/><circle cx="22" cy="8" r="0.7" fill="rgba(244,120,131,0.7)" stroke="none"/><circle cx="17" cy="2.5" r="0.6" fill="rgba(244,120,131,0.6)" stroke="none"/></svg></div><span class="feat-label">梦境</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><span class="feat-label">许愿池</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.5 2 6 5.5 6 9c0 4.5 6 13 6 13s6-8.5 6-13c0-3.5-2.5-7-6-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div><span class="feat-label">经期记录</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14" stroke-width="2"/><line x1="12" y1="14" x2="12.01" y2="14" stroke-width="2"/><line x1="16" y1="14" x2="16.01" y2="14" stroke-width="2"/><line x1="8" y1="18" x2="8.01" y2="18" stroke-width="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2"/></svg></div><span class="feat-label">纪念日</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><span class="feat-label">记账</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><span class="feat-label">备忘录</span></div>
+                <div class="feat-item"><div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span class="feat-label">商城</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="pager-dots" id="pagerDots">
+        <div class="pager-dot active" data-page="0"></div>
+        <div class="pager-dot" data-page="1"></div>
+    </div>
+</section>
+
+<!-- 页脚 -->
+<footer class="page-footer fade-up">
+    <div class="footer-l">
+        Private Space<br>
+        <span style="font-size:9px;letter-spacing:1px;" id="footerName">潮汐 × 晚雪</span>
+    </div>
+    <div class="footer-r">Always<br>& Forever.</div>
+</footer>
+
+</div>
+
+<!-- ==========================================
+     外观设置弹窗
+     壁纸设置 + 颜色设置
+     ========================================== -->
+
+<div class="modal-mask" id="wallpaperModal">
+    <div class="modal-box"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="appearanceTitle">
+
+        <!-- 弹窗标题 -->
+        <span class="modal-label" id="appearanceTitle">
+            Settings · 外观设置
+        </span>
+
+        <!-- 顶部设置分页 -->
+        <div class="settings-tabs">
+
+            <!-- 壁纸设置 -->
+            <button
+                type="button"
+                class="settings-tab active"
+                id="wallpaperTab"
+                aria-pressed="true"
+                aria-controls="wallpaperPanel">
+
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3"
+                          width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+
+                壁纸设置
+            </button>
+
+            <!-- 颜色设置 -->
+            <button
+                type="button"
+                class="settings-tab"
+                id="colorTab"
+                aria-pressed="false"
+                aria-controls="colorPanel">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 3a9 9 0 0 0 0 18h1.3
+                             a2.4 2.4 0 0 0 2.3-3.1
+                             l-.2-.7a2.3 2.3 0 0 1 2.2-3
+                             H19a2 2 0 0 0 2-2
+                             A9 9 0 0 0 12 3Z"/>
+                    <circle cx="7.5" cy="11" r="1"/>
+                    <circle cx="10.5" cy="7.5" r="1"/>
+                    <circle cx="15" cy="8" r="1"/>
+                    <circle cx="17.5" cy="11.5" r="1"/>
+                </svg>
+
+                颜色设置
+            </button>
+
+        </div>
+
+        <!-- 装饰分割线 -->
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+
+        <!-- ==================================
+             第一页：壁纸设置
+             ================================== -->
+
+        <div class="settings-panel" id="wallpaperPanel">
+
+            <div class="modal-title">
+                选一张你喜欢的壁纸
+            </div>
+
+            <!-- 壁纸预览区 -->
+            <div class="wallpaper-preview"
+                 id="wallpaperPreview">
+
+                <img id="wallpaperPreviewImg"
+                     alt="壁纸预览"
+                     style="display:none;">
+
+                <div class="wallpaper-preview-hint"
+                     id="wallpaperPreviewHint">
+
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="3"
+                              width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+
+                    点击选择图片
+                </div>
+
+            </div>
+
+            <input type="file"
+                   id="wallpaperInput"
+                   accept="image/*"
+                   style="display:none;">
+
+            <!-- 图片质量选项 -->
+            <span class="compress-label">
+                Image Quality · 图片质量
+            </span>
+
+            <div class="compress-options">
+
+                <!-- S -->
+                <div class="compress-opt"
+                     data-quality="0.4">
+
+                    <div class="compress-opt-size">
+                        S
+                    </div>
+
+                    <div class="compress-opt-label">
+                        Small
+                    </div>
+
+                    <div class="compress-opt-desc">
+                        轻盈<br>约 80kb
+                    </div>
+
+                </div>
+
+                <!-- M -->
+                <div class="compress-opt selected"
+                     data-quality="0.7">
+
+                    <div class="compress-opt-size">
+                        M
+                    </div>
+
+                    <div class="compress-opt-label">
+                        Medium
+                    </div>
+
+                    <div class="compress-opt-desc">
+                        均衡<br>约 200kb
+                    </div>
+
+                </div>
+
+                <!-- L -->
+                <div class="compress-opt"
+                     data-quality="1.0">
+
+                    <div class="compress-opt-size">
+                        L
+                    </div>
+
+                    <div class="compress-opt-label">
+                        Large
+                    </div>
+
+                    <div class="compress-opt-desc">
+                        清晰<br>高质量
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 壁纸按钮 -->
+            <div class="modal-btns">
+
+                <button type="button"
+                        class="modal-btn"
+                        id="wallpaperClear">
+                    清除壁纸
+                </button>
+
+                <button type="button"
+                        class="modal-btn"
+                        id="wallpaperCancel">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        class="modal-btn primary"
+                        id="wallpaperConfirm">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             第二页：颜色设置
+             ================================== -->
+
+        <div class="settings-panel"
+             id="colorPanel"
+             hidden>
+
+            <div class="modal-title">
+                选择你喜欢的颜色
+            </div>
+
+            <!-- 预设颜色 -->
+            <span class="color-section-label">
+                Color Palette · 预设颜色
+            </span>
+
+            <div class="color-options">
+
+                <!-- 纯黑 -->
+                <button type="button"
+                        class="color-option"
+                        data-color="#000000"
+                        aria-pressed="false">
+
+                    <span class="color-swatch color-black"></span>
+                    <span>纯黑</span>
+
+                </button>
+
+                <!-- 纯白 -->
+                <button type="button"
+                        class="color-option"
+                        data-color="#FFFFFF"
+                        aria-pressed="false">
+
+                    <span class="color-swatch color-white"></span>
+                    <span>纯白</span>
+
+                </button>
+
+                <!-- 珊瑚红 -->
+                <button type="button"
+                        class="color-option"
+                        data-color="#F47883"
+                        aria-pressed="false">
+
+                    <span class="color-swatch color-coral"></span>
+                    <span>珊瑚红</span>
+
+                </button>
+
+                <!-- 自定义 -->
+                <label class="color-option"
+                       id="customColorOption">
+
+                    <span class="color-swatch color-custom"
+                          id="customColorSwatch"></span>
+
+                    <span>自定义</span>
+
+                    <input type="color"
+                           id="detailColorPicker"
+                           value="#F47883"
+                           aria-label="自定义颜色">
+
+                </label>
+
+            </div>
+
+            <!-- 自定义颜色代码 -->
+            <label class="color-section-label"
+                   for="detailColorHex">
+                Hex Code · 自定义色号
+            </label>
+
+            <div class="color-input-wrap">
+
+                <span class="color-input-dot"
+                      id="detailColorDot"></span>
+
+                <input
+                    type="text"
+                    id="detailColorHex"
+                    placeholder="输入色号，例如 #F47883"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    enterkeyhint="done"
+                    aria-describedby="detailColorHint">
+
+            </div>
+
+            <div class="color-input-hint"
+                 id="detailColorHint"
+                 aria-live="polite">
+                当前使用默认灰色
+            </div>
+
+            <!-- 深浅背景双重预览 -->
+            <span class="color-section-label">
+                Preview · 效果预览
+            </span>
+
+            <div class="color-preview"
+                 id="detailColorPreview">
+
+                <!-- 浅色背景 -->
+                <div class="color-preview-half color-preview-light">
+
+                    <div class="color-preview-line">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+
+                    <div class="color-preview-text">
+                        FEATURES
+                    </div>
+
+                    <div class="color-preview-cn">
+                        陪伴的日子
+                    </div>
+
+                </div>
+
+                <!-- 深色背景 -->
+                <div class="color-preview-half color-preview-dark">
+
+                    <div class="color-preview-line">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+
+                    <div class="color-preview-text">
+                        FEATURES
+                    </div>
+
+                    <div class="color-preview-cn">
+                        陪伴的日子
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 颜色设置按钮 -->
+            <div class="modal-btns">
+
+                <button type="button"
+                        class="modal-btn"
+                        id="colorClear">
+                    清除颜色
+                </button>
+
+                <button type="button"
+                        class="modal-btn"
+                        id="colorCancel">
+                    取消
+                </button>
+
+                <button type="button"
+                        class="modal-btn primary"
+                        id="colorConfirm"
+                        disabled>
+                    设置
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- 相册设置弹窗 -->
+<div class="modal-mask" id="photoModal">
+    <div class="modal-box"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="photoModalTitle">
+
+        <span class="modal-label" id="photoModalTitle">
+            Photos · 设置相册照片
+        </span>
+
+        <div class="modal-ornament">
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+            <div class="modal-ornament-dot"></div>
+        </div>
+
+        <!-- 照片编号和更换照片按钮 -->
+        <div class="photo-title-row">
+
+            <div class="modal-title" id="photoModalSlotTitle">
+                第 1 张照片
+            </div>
+
+            <!-- 更换照片 -->
+            <button
+                type="button"
+                class="photo-replace-btn"
+                id="photoReplaceBtn">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path d="M20 11a8 8 0 0 0-14.5-4.7L3 9"/>
+
+                    <polyline points="3 4 3 9 8 9"/>
+
+                    <path d="M4 13a8 8 0 0 0 14.5 4.7L21 15"/>
+
+                    <polyline points="16 15 21 15 21 20"/>
+
+                </svg>
+
+                <span id="photoReplaceText">更换照片</span>
+
+            </button>
+
+        </div>
+
+        <!-- 完整图片预览 + 裁剪框 -->
+        <div class="photo-full-preview" id="photoFullPreview">
+            <div class="photo-full-preview-inner" id="photoPreviewInner">
+                <img id="photoPreviewImg" src="" alt="">
+                <div class="crop-selector" id="cropSelector"></div>
+            </div>
+        </div>
+
+        <div class="crop-hint">拖动选框，选择要展示的区域</div>
+
+        <!-- 压缩质量 -->
+        <span class="compress-label photo-compress-row">
+            Image Quality · 图片质量
+        </span>
+        <div class="compress-options" id="photoCompressOpts">
+            <div class="compress-opt" data-quality="0.4">
+                <div class="compress-opt-size">S</div>
+                <div class="compress-opt-label">Small</div>
+                <div class="compress-opt-desc">轻盈<br>约 80kb</div>
+            </div>
+            <div class="compress-opt selected" data-quality="0.7">
+                <div class="compress-opt-size">M</div>
+                <div class="compress-opt-label">Medium</div>
+                <div class="compress-opt-desc">均衡<br>约 200kb</div>
+            </div>
+            <div class="compress-opt" data-quality="1.0">
+                <div class="compress-opt-size">L</div>
+                <div class="compress-opt-label">Large</div>
+                <div class="compress-opt-desc">清晰<br>高质量</div>
+            </div>
+        </div>
+
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none;">
+
+        <!-- 相册操作按钮 -->
+        <div class="modal-btns" id="photoModalBtns">
+
+            <button
+                type="button"
+                class="modal-btn"
+                id="photoRemoveBtn">
+                删除照片
+            </button>
+
+            <button
+                type="button"
+                class="modal-btn"
+                id="photoCancelBtn">
+                取消
+            </button>
+
+            <button
+                type="button"
+                class="modal-btn primary"
+                id="photoConfirmBtn">
+                确认保存
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<div class="mini-toast" id="miniToast">敬请期待</div>
+
+<script>
+// ==========================================
+// 爱人 B 专属主页
+// 固定读取爱人 B 的独立数据
+// ==========================================
+
+const who = 'b';
+
+// 爱人 B 的个人资料
+const KEY = 'lover_' + who;
+
+// 爱人 B 的独立壁纸
+const WALLPAPER_KEY = 'wallpaper_' + who;
+
+// 读取个人资料和壁纸
+(function loadData() {
+    let loverData = {};
+    let myAvatar = null;
+    let myName = '晚雪';
+    let wallpaper = null;
+
+    // 分别读取，避免某一项读取失败影响其他功能
+    try {
+        const storedData = JSON.parse(
+            localStorage.getItem(KEY) || '{}'
+        );
+
+        if (storedData && typeof storedData === 'object') {
+            loverData = storedData;
+        }
+    } catch (error) {
+        console.warn('爱人资料读取失败', error);
+    }
+
+    try {
+        myAvatar = localStorage.getItem('profile_avatar');
+        myName = localStorage.getItem('profile_name') || '晚雪';
+        wallpaper = localStorage.getItem(WALLPAPER_KEY);
+    } catch (error) {
+        console.warn('个人资料或壁纸读取失败', error);
+    }
+
+    // 左侧头像
+    if (myAvatar) {
+        const img = document.getElementById('duoImgMe');
+        img.src = myAvatar;
+        img.style.display = 'block';
+
+        const placeholder = document.querySelector(
+            '#duoAvatarMe svg.placeholder'
+        );
+
+        if (placeholder) {
+            placeholder.style.display = 'none';
+        }
+    }
+
+    // 左侧名字
+    document.getElementById('duoNameMe').textContent = myName;
+
+    // 右侧头像
+    if (loverData.avatar) {
+        const img = document.getElementById('duoImgA');
+        img.src = loverData.avatar;
+        img.style.display = 'block';
+
+        const placeholder = document.querySelector(
+            '#duoAvatarA svg.placeholder'
+        );
+
+        if (placeholder) {
+            placeholder.style.display = 'none';
+        }
+    }
+
+    // 右侧名字、页脚和网页标题
+    const loverName = loverData.name || '潮汐';
+
+    document.getElementById('duoNameA').textContent = loverName;
+
+    document.getElementById('footerName').textContent =
+        loverName + ' × ' + myName;
+
+    document.title = loverName + ' · 专属';
+
+    // 恢复已保存的壁纸
+    if (wallpaper) {
+        applyWallpaper(wallpaper);
+    }
+})();
+
+
+(function setDate() {
+    const now = new Date();
+    const months = ['January','February','March','April','May','June',
+                    'July','August','September','October','November','December'];
+    document.getElementById('statusDate').textContent =
+        now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' · Today';
+})();
+
+// 功能区分页
+let currentPage = 0;
+const pagesEl = document.getElementById('featuresPages');
+const dots = document.querySelectorAll('.pager-dot');
+
+function goToPage(n) {
+    currentPage = Math.max(0, Math.min(n, 1));
+    pagesEl.style.transform = `translateX(-${currentPage * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
+}
+dots.forEach(d => d.addEventListener('click', () => goToPage(parseInt(d.dataset.page))));
+
+// 功能区左右滑动
+// 同时支持手机触摸和电脑鼠标拖动
+const featuresPager = document.querySelector('.features-pager');
+
+let pointerStartX = 0;
+let pointerStartY = 0;
+let pointerCurrentX = 0;
+let isPointerDragging = false;
+let hasPointerMoved = false;
+let suppressFeatureClick = false;
+
+const SWIPE_DISTANCE = 40;
+
+featuresPager.style.touchAction = 'pan-y';
+
+featuresPager.addEventListener('pointerdown', function (e) {
+    // 鼠标只响应左键
+    if (e.pointerType === 'mouse' && e.button !== 0) {
+        return;
+    }
+
+    pointerStartX = e.clientX;
+    pointerStartY = e.clientY;
+    pointerCurrentX = e.clientX;
+
+    isPointerDragging = true;
+    hasPointerMoved = false;
+    suppressFeatureClick = false;
+
+    featuresPager.classList.add('is-dragging');
+
+    // 保证拖动过程中即使鼠标移出区域也能继续接收事件
+    if (featuresPager.setPointerCapture) {
+        featuresPager.setPointerCapture(e.pointerId);
+    }
+});
+
+featuresPager.addEventListener('pointermove', function (e) {
+    if (!isPointerDragging) {
+        return;
+    }
+
+    pointerCurrentX = e.clientX;
+
+    const dx = pointerCurrentX - pointerStartX;
+    const dy = e.clientY - pointerStartY;
+
+    // 横向移动超过少量距离后，认定为拖动
+    if (Math.abs(dx) > 8) {
+        hasPointerMoved = true;
+        suppressFeatureClick = true;
+    }
+
+    // 竖向滑动距离更大时，交还给页面滚动
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) {
+        isPointerDragging = false;
+        featuresPager.classList.remove('is-dragging');
+        return;
+    }
+
+    // 阻止横向拖动时页面产生默认选择或拖拽效果
+    if (Math.abs(dx) > 8) {
+        e.preventDefault();
+    }
+});
+
+function finishFeatureDrag(e) {
+    if (!isPointerDragging) {
+        return;
+    }
+
+    const dx = e.clientX - pointerStartX;
+
+    isPointerDragging = false;
+    featuresPager.classList.remove('is-dragging');
+
+    // 向左滑动，进入第二页
+    if (dx < -SWIPE_DISTANCE) {
+        goToPage(currentPage + 1);
+    }
+
+    // 向右滑动，返回第一页
+    else if (dx > SWIPE_DISTANCE) {
+        goToPage(currentPage - 1);
+    }
+
+    // 一小段时间内阻止拖动后误触功能按钮
+    if (hasPointerMoved) {
+        setTimeout(() => {
+            suppressFeatureClick = false;
+        }, 80);
+    } else {
+        suppressFeatureClick = false;
+    }
+}
+
+featuresPager.addEventListener('pointerup', finishFeatureDrag);
+
+featuresPager.addEventListener('pointercancel', function () {
+    isPointerDragging = false;
+    hasPointerMoved = false;
+    suppressFeatureClick = false;
+    featuresPager.classList.remove('is-dragging');
+});
+
+featuresPager.addEventListener('lostpointercapture', function () {
+    if (isPointerDragging) {
+        isPointerDragging = false;
+        featuresPager.classList.remove('is-dragging');
+    }
+});
+
+// 防止鼠标拖动或手指滑动结束后误触功能按钮
+featuresPager.addEventListener('click', function (e) {
+    if (suppressFeatureClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressFeatureClick = false;
+    }
+}, true);
+
+// Toast
+const toast = document.getElementById('miniToast');
+let toastTimer;
+function showToast(msg) {
+    toast.textContent = msg || '敬请期待';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+document.querySelectorAll('.feat-item').forEach(item => {
+    item.addEventListener('click', () => showToast('敬请期待'));
+});
+// ==========================================
+// 外观设置
+// 壁纸设置 + 自定义文字和分割线颜色
+// ==========================================
+
+// 每个角色单独保存自己的颜色
+const DETAIL_COLOR_KEY = 'detail_color_' + who;
+
+// 获取页面元素
+const appearanceModal = document.getElementById('wallpaperModal');
+const appearanceBox = appearanceModal.querySelector('.modal-box');
+const appearanceBtn = document.getElementById('settingsBtn');
+
+const wallpaperTab = document.getElementById('wallpaperTab');
+const colorTab = document.getElementById('colorTab');
+
+const wallpaperPanel = document.getElementById('wallpaperPanel');
+const colorPanel = document.getElementById('colorPanel');
+
+const pageContent = document.querySelector('.page-content');
+
+// 壁纸相关元素
+const wallpaperInput = document.getElementById('wallpaperInput');
+const wallpaperPreview = document.getElementById('wallpaperPreview');
+const wallpaperPreviewImg = document.getElementById('wallpaperPreviewImg');
+const wallpaperPreviewHint = document.getElementById('wallpaperPreviewHint');
+
+const wallpaperClearBtn = document.getElementById('wallpaperClear');
+const wallpaperCancelBtn = document.getElementById('wallpaperCancel');
+const wallpaperConfirmBtn = document.getElementById('wallpaperConfirm');
+
+// 颜色相关元素
+const colorPicker = document.getElementById('detailColorPicker');
+const colorHexInput = document.getElementById('detailColorHex');
+const colorDot = document.getElementById('detailColorDot');
+const colorHint = document.getElementById('detailColorHint');
+const colorPreview = document.getElementById('detailColorPreview');
+
+const customColorOption = document.getElementById('customColorOption');
+const customColorSwatch = document.getElementById('customColorSwatch');
+
+const presetColorOptions =
+    document.querySelectorAll('.color-option[data-color]');
+
+const colorClearBtn = document.getElementById('colorClear');
+const colorCancelBtn = document.getElementById('colorCancel');
+const colorConfirmBtn = document.getElementById('colorConfirm');
+
+// 当前待保存的壁纸
+let pendingWallpaper = null;
+
+// 当前图片压缩质量
+let selectedQuality = 0.7;
+
+// 当前待保存的颜色
+let pendingDetailColor = null;
+
+// 已经保存的颜色
+let savedDetailColor = null;
+
+// 用于防止图片异步读取时发生冲突
+let wallpaperTaskId = 0;
+
+// 默认颜色预览值
+const DEFAULT_DETAIL_PREVIEW = '#C8C4BE';
+
+// 预设颜色
+const PRESET_COLORS = [
+    '#000000',
+    '#FFFFFF',
+    '#F47883'
+];
+
+// 修改齿轮提示文字
+appearanceBtn.title = '外观设置';
+
+
+// ==========================================
+// 一、颜色格式检查
+// ==========================================
+
+function normalizeDetailColor(value) {
+
+    if (typeof value !== 'string') {
+        return null;
+    }
+
+    // 去除首尾空格
+    const text = value.trim();
+
+    // 支持 #F47883 或 F47883
+    const match = text.match(/^#?([0-9a-fA-F]{6})$/);
+
+    if (!match) {
+        return null;
+    }
+
+    // 统一为大写 HEX 格式
+    return '#' + match[1].toUpperCase();
+}
+
+
+// ==========================================
+// 二、将自定义颜色应用到页面
+// ==========================================
+
+function applyDetailColor(value) {
+
+    const color = normalizeDetailColor(value);
+
+    if (color) {
+
+        // 仅修改指定区域
+        pageContent.style.setProperty('--detail-color', color);
+
+        pageContent.classList.add('has-detail-color');
+
+    } else {
+
+        // 移除自定义颜色，恢复原来所有灰色
+        pageContent.style.removeProperty('--detail-color');
+
+        pageContent.classList.remove('has-detail-color');
+    }
+}
+
+
+// ==========================================
+// 三、读取已经保存的颜色
+// ==========================================
+
+// ==========================================
+// 爱人 B 珊瑚红主题
+// 一次性处理旧版冰蓝色记录
+// ==========================================
+
+function loadSavedDetailColor() {
+
+    // 爱人 B 独立的主题迁移标记
+    const migrationKey = 'lover_b_coral_migrated_v1';
+
+    // 旧版冰蓝色，仅用于识别历史记录
+    const oldIceColor = '#68AEEB';
+
+    // 新版珊瑚红
+    const newCoralColor = '#F47883';
+
+    savedDetailColor = null;
+
+    try {
+
+        // 只读取当前角色保存的颜色
+        const storedColor = localStorage.getItem(
+            DETAIL_COLOR_KEY
+        );
+
+        savedDetailColor = normalizeDetailColor(
+            storedColor
+        );
+
+        // 只处理爱人 B，并且只执行一次
+        if (
+            who === 'b' &&
+            localStorage.getItem(migrationKey) !== '1'
+        ) {
+
+            // 原来使用冰蓝色时，自动转换为珊瑚红
+            if (savedDetailColor === oldIceColor) {
+
+                savedDetailColor = newCoralColor;
+
+                localStorage.setItem(
+                    DETAIL_COLOR_KEY,
+                    newCoralColor
+                );
+            }
+
+            // 标记迁移完成
+            // 以后不再自动修改用户选择的颜色
+            localStorage.setItem(migrationKey, '1');
+        }
+
+    } catch (error) {
+
+        // 存储不可用时，保留已经读到的颜色
+        console.warn('爱人 B 颜色读取或迁移失败', error);
+    }
+
+    // 页面打开时自动应用
+    applyDetailColor(savedDetailColor);
+}
+
+// 初始化爱人 B 的颜色
+loadSavedDetailColor();
+
+
+// ==========================================
+// 四、更新颜色选择器和实时预览
+// ==========================================
+
+function updateColorEditor(value, updateInput = true) {
+
+    const color = normalizeDetailColor(value);
+
+    pendingDetailColor = color;
+
+    // 先移除所有预设颜色的选中状态
+    presetColorOptions.forEach(option => {
+
+        const isSelected =
+            color !== null &&
+            option.dataset.color === color;
+
+        option.classList.toggle('selected', isSelected);
+
+        option.setAttribute(
+            'aria-pressed',
+            String(isSelected)
+        );
+    });
+
+    // 判断当前是否为自定义颜色
+    const isCustomColor =
+        color !== null &&
+        !PRESET_COLORS.includes(color);
+
+    customColorOption.classList.toggle(
+        'selected',
+        isCustomColor
+    );
+
+    // 更新自定义颜色圆球
+    if (isCustomColor) {
+
+        customColorSwatch.style.background = color;
+
+    } else {
+
+        customColorSwatch.style.removeProperty('background');
+    }
+
+    // 更新输入框
+    if (updateInput) {
+
+        colorHexInput.value = color || '';
+    }
+
+    // 更新左侧颜色圆点
+    colorDot.style.backgroundColor =
+        color || DEFAULT_DETAIL_PREVIEW;
+
+    // 更新底部深浅背景预览
+    colorPreview.style.color =
+        color || DEFAULT_DETAIL_PREVIEW;
+
+    // 同步系统颜色选择器
+    if (color) {
+
+        colorPicker.value = color.toLowerCase();
+
+    } else {
+
+        colorPicker.value = '#F47883';
+    }
+
+    // 恢复正常提示样式
+    colorHint.classList.remove('error');
+
+    colorHexInput.setAttribute('aria-invalid', 'false');
+
+    // 根据颜色状态显示提示
+    if (color) {
+
+        colorHint.textContent =
+            '当前选中 ' + color + '，点击设置后生效';
+
+        colorConfirmBtn.disabled = false;
+
+    } else {
+
+        colorHint.textContent = savedDetailColor
+            ? '请选择颜色或输入六位色号'
+            : '当前使用默认灰色';
+
+        colorConfirmBtn.disabled = true;
+    }
+}
+
+
+// ==========================================
+// 五、点击预设颜色
+// ==========================================
+
+presetColorOptions.forEach(option => {
+
+    option.addEventListener('click', function() {
+
+        const color = this.dataset.color;
+
+        updateColorEditor(color);
+
+        // 收起手机输入法
+        colorHexInput.blur();
+    });
+});
+
+
+// ==========================================
+// 六、使用系统自定义颜色选择器
+// ==========================================
+
+function handleColorPickerChange() {
+
+    updateColorEditor(colorPicker.value);
+}
+
+// 支持选择过程中实时预览
+colorPicker.addEventListener(
+    'input',
+    handleColorPickerChange
+);
+
+// 兼容部分手机内置浏览器
+colorPicker.addEventListener(
+    'change',
+    handleColorPickerChange
+);
+
+
+// ==========================================
+// 七、手动输入颜色代码
+// ==========================================
+
+colorHexInput.addEventListener('input', function() {
+
+    const rawValue = this.value.trim();
+
+    const validColor = normalizeDetailColor(rawValue);
+
+    if (validColor) {
+
+        // 输入正确时实时更新颜色预览
+        // 输入过程中保留原来的光标位置
+        updateColorEditor(validColor, false);
+
+    } else {
+
+        // 输入不完整时取消临时选中状态
+        updateColorEditor(null, false);
+
+        colorConfirmBtn.disabled = true;
+
+        if (rawValue.length > 0) {
+
+            colorHint.textContent =
+                '请输入六位色号，例如 #F47883';
+
+            colorHint.classList.add('error');
+
+            colorHexInput.setAttribute(
+                'aria-invalid',
+                'true'
+            );
+
+        } else {
+
+            colorHint.textContent =
+                '支持输入 #F47883 或 F47883';
+        }
+    }
+});
+
+
+// 输入完成后自动补全 # 和大写格式
+colorHexInput.addEventListener('blur', function() {
+
+    const color = normalizeDetailColor(this.value);
+
+    if (color) {
+
+        this.value = color;
+    }
+});
+
+
+// 手机键盘点击完成后收起输入法
+colorHexInput.addEventListener('keydown', function(e) {
+
+    if (e.key === 'Enter') {
+
+        e.preventDefault();
+
+        this.blur();
+    }
+});
+
+
+// ==========================================
+// 八、设置分页切换
+// ==========================================
+
+function switchSettingsTab(tabName) {
+
+    const isWallpaper = tabName === 'wallpaper';
+
+    wallpaperTab.classList.toggle(
+        'active',
+        isWallpaper
+    );
+
+    colorTab.classList.toggle(
+        'active',
+        !isWallpaper
+    );
+
+    wallpaperTab.setAttribute(
+        'aria-pressed',
+        String(isWallpaper)
+    );
+
+    colorTab.setAttribute(
+        'aria-pressed',
+        String(!isWallpaper)
+    );
+
+    wallpaperPanel.hidden = !isWallpaper;
+
+    colorPanel.hidden = isWallpaper;
+
+    // 切换时收起输入法
+    colorHexInput.blur();
+
+    // 滚动回弹窗顶部
+    appearanceBox.scrollTop = 0;
+}
+
+wallpaperTab.addEventListener('click', function() {
+
+    switchSettingsTab('wallpaper');
+});
+
+colorTab.addEventListener('click', function() {
+
+    switchSettingsTab('color');
+});
+
+
+// ==========================================
+// 九、壁纸预览
+// ==========================================
+
+function updateWallpaperPreview(dataUrl) {
+
+    if (dataUrl) {
+
+        wallpaperPreviewImg.src = dataUrl;
+
+        wallpaperPreviewImg.style.display = 'block';
+
+        wallpaperPreviewHint.style.display = 'none';
+
+    } else {
+
+        wallpaperPreviewImg.removeAttribute('src');
+
+        wallpaperPreviewImg.style.display = 'none';
+
+        wallpaperPreviewHint.style.display = 'flex';
+    }
+}
+
+
+// ==========================================
+// 十、读取当前已经保存的壁纸
+// ==========================================
+
+function getSavedWallpaper() {
+
+    try {
+
+        return localStorage.getItem(WALLPAPER_KEY);
+
+    } catch (error) {
+
+        return null;
+    }
+}
+
+
+// ==========================================
+// 十一、打开外观设置
+// ==========================================
+
+function openAppearanceSettings() {
+
+    // 清除上一次没有保存的临时操作
+    wallpaperTaskId++;
+
+    pendingWallpaper = null;
+
+    wallpaperInput.value = '';
+
+    wallpaperConfirmBtn.disabled = false;
+
+    // 恢复保存过的壁纸预览
+    updateWallpaperPreview(getSavedWallpaper());
+
+    // 恢复已经保存的颜色
+    updateColorEditor(savedDetailColor);
+
+    // 每次打开默认显示壁纸设置
+    switchSettingsTab('wallpaper');
+
+    appearanceModal.classList.add('open');
+
+    appearanceBox.scrollTop = 0;
+}
+
+appearanceBtn.addEventListener(
+    'click',
+    openAppearanceSettings
+);
+
+
+// ==========================================
+// 十二、关闭外观设置
+// ==========================================
+
+function closeAppearanceSettings() {
+
+    // 让尚未完成的图片读取任务失效
+    wallpaperTaskId++;
+
+    // 取消没有保存的临时数据
+    pendingWallpaper = null;
+
+    pendingDetailColor = null;
+
+    wallpaperInput.value = '';
+
+    wallpaperConfirmBtn.disabled = false;
+
+    // 收起手机键盘
+    colorHexInput.blur();
+
+    appearanceModal.classList.remove('open');
+}
+
+
+// ==========================================
+// 十三、保存自定义颜色
+// ==========================================
+
+colorConfirmBtn.addEventListener('click', function() {
+
+    const color =
+        normalizeDetailColor(colorHexInput.value);
+
+    if (!color) {
+
+        showToast('请输入正确的六位色号');
+
+        return;
+    }
+
+    try {
+
+        // 保存到当前角色的本地数据
+        localStorage.setItem(
+            DETAIL_COLOR_KEY,
+            color
+        );
+
+    } catch (error) {
+
+        showToast('颜色保存失败，请检查存储空间');
+
+        return;
+    }
+
+    // 更新已经保存的颜色
+    savedDetailColor = color;
+
+    // 应用到指定区域
+    applyDetailColor(color);
+
+    // 关闭弹窗
+    closeAppearanceSettings();
+
+    showToast('颜色已设置');
+});
+
+
+// ==========================================
+// 十四、清除自定义颜色
+// ==========================================
+
+colorClearBtn.addEventListener('click', function() {
+
+    try {
+
+        // 只清除颜色，不清除壁纸
+        localStorage.removeItem(
+            DETAIL_COLOR_KEY
+        );
+
+    } catch (error) {
+
+        showToast('清除颜色失败');
+
+        return;
+    }
+
+    savedDetailColor = null;
+
+    pendingDetailColor = null;
+
+    // 恢复原来的灰色和线条透明度
+    applyDetailColor(null);
+
+    updateColorEditor(null);
+
+    closeAppearanceSettings();
+
+    showToast('已恢复默认颜色');
+});
+
+
+// ==========================================
+// 十五、取消颜色设置
+// ==========================================
+
+colorCancelBtn.addEventListener('click', function() {
+
+    // 不保存临时选择的颜色
+    closeAppearanceSettings();
+});
+
+
+// ==========================================
+// 十六、选择壁纸图片
+// ==========================================
+
+wallpaperPreview.addEventListener('click', function() {
+
+    wallpaperInput.click();
+});
+
+
+wallpaperInput.addEventListener('change', function(e) {
+
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith('image/')) {
+
+        showToast('请选择图片文件');
+
+        this.value = '';
+
+        return;
+    }
+
+    const taskId = ++wallpaperTaskId;
+
+    pendingWallpaper = null;
+
+    wallpaperConfirmBtn.disabled = true;
+
+    const reader = new FileReader();
+
+    reader.onload = function(ev) {
+
+        // 如果已经取消或选择了其他图片，停止当前任务
+        if (taskId !== wallpaperTaskId) return;
+
+        pendingWallpaper = ev.target.result;
+
+        updateWallpaperPreview(pendingWallpaper);
+
+        wallpaperConfirmBtn.disabled = false;
+    };
+
+    reader.onerror = function() {
+
+        if (taskId !== wallpaperTaskId) return;
+
+        pendingWallpaper = null;
+
+        wallpaperConfirmBtn.disabled = false;
+
+        updateWallpaperPreview(getSavedWallpaper());
+
+        showToast('图片读取失败');
+    };
+
+    reader.readAsDataURL(file);
+
+    // 允许再次选择同一张图片
+    this.value = '';
+});
+
+
+// ==========================================
+// 十七、图片压缩质量切换
+// ==========================================
+
+// 仅控制壁纸弹窗中的图片质量选项
+document.querySelectorAll('#wallpaperPanel .compress-opt')
+    .forEach(opt => {
+
+        opt.addEventListener('click', function() {
+
+            document.querySelectorAll(
+                '#wallpaperPanel .compress-opt'
+            ).forEach(item => {
+
+                item.classList.remove('selected');
+            });
+
+            this.classList.add('selected');
+
+            selectedQuality =
+                parseFloat(this.dataset.quality);
+        });
+    });
+
+
+// ==========================================
+// 十八、取消壁纸设置
+// ==========================================
+
+wallpaperCancelBtn.addEventListener('click', function() {
+
+    closeAppearanceSettings();
+});
+
+
+// ==========================================
+// 十九、保存壁纸
+// ==========================================
+
+wallpaperConfirmBtn.addEventListener('click', function() {
+
+    if (!pendingWallpaper) {
+
+        showToast('请先选择一张图片');
+
+        return;
+    }
+
+    const taskId = ++wallpaperTaskId;
+
+    const image = new Image();
+
+    const quality = selectedQuality;
+
+    wallpaperConfirmBtn.disabled = true;
+
+    image.onload = function() {
+
+        if (taskId !== wallpaperTaskId) return;
+
+        try {
+
+            const canvas =
+                document.createElement('canvas');
+
+            const MAX = 1200;
+
+            let w = image.naturalWidth || image.width;
+
+            let h = image.naturalHeight || image.height;
+
+            // 保持原始比例缩放
+            if (w > MAX || h > MAX) {
+
+                if (w > h) {
+
+                    h = Math.max(
+                        1,
+                        Math.round(h * MAX / w)
+                    );
+
+                    w = MAX;
+
+                } else {
+
+                    w = Math.max(
+                        1,
+                        Math.round(w * MAX / h)
+                    );
+
+                    h = MAX;
+                }
+            }
+
+            canvas.width = w;
+
+            canvas.height = h;
+
+            const ctx = canvas.getContext('2d');
+
+            if (!ctx) {
+
+                throw new Error('无法处理图片');
+            }
+
+            ctx.drawImage(image, 0, 0, w, h);
+
+            const result = canvas.toDataURL(
+                'image/jpeg',
+                quality
+            );
+
+            if (!result.startsWith('data:image/')) {
+
+                throw new Error('图片转换失败');
+            }
+
+            // 单独保存壁纸
+            localStorage.setItem(
+                WALLPAPER_KEY,
+                result
+            );
+
+            // 应用壁纸，不修改已保存的颜色
+            applyWallpaper(result);
+
+            closeAppearanceSettings();
+
+            showToast('壁纸已设置');
+
+        } catch (error) {
+
+            wallpaperConfirmBtn.disabled = false;
+
+            showToast('保存失败，请尝试较小的图片');
+        }
+    };
+
+    image.onerror = function() {
+
+        if (taskId !== wallpaperTaskId) return;
+
+        wallpaperConfirmBtn.disabled = false;
+
+        showToast('图片加载失败，请重新选择');
+    };
+
+    image.src = pendingWallpaper;
+});
+
+
+// ==========================================
+// 二十、清除壁纸
+// ==========================================
+
+wallpaperClearBtn.addEventListener('click', function() {
+
+    try {
+
+        // 仅清除壁纸，不清除自定义颜色
+        localStorage.removeItem(WALLPAPER_KEY);
+
+    } catch (error) {
+
+        showToast('清除壁纸失败');
+
+        return;
+    }
+
+    const layer =
+        document.getElementById('wallpaperLayer');
+
+    layer.style.backgroundImage = '';
+
+    layer.classList.remove('has-image');
+
+    updateWallpaperPreview(null);
+
+    // 仅恢复壁纸的默认图片质量 M
+document.querySelectorAll('#wallpaperPanel .compress-opt')
+    .forEach(option => {
+
+        option.classList.toggle(
+            'selected',
+            option.dataset.quality === '0.7'
+        );
+    });
+
+selectedQuality = 0.7;
+
+    pendingWallpaper = null;
+
+    closeAppearanceSettings();
+
+    showToast('壁纸已清除');
+});
+
+
+// ==========================================
+// 二十一、应用壁纸
+// ==========================================
+
+function applyWallpaper(dataUrl) {
+
+    const layer =
+        document.getElementById('wallpaperLayer');
+
+    layer.style.backgroundImage =
+        `url("${dataUrl}")`;
+
+    layer.classList.add('has-image');
+}
+
+
+// ==========================================
+// 二十二、点击弹窗外部关闭
+// ==========================================
+
+appearanceModal.addEventListener('click', function(e) {
+
+    if (e.target === this) {
+
+        closeAppearanceSettings();
+    }
+});
+
+
+// ==========================================
+// 二十三、电脑按 ESC 关闭弹窗
+// ==========================================
+
+document.addEventListener('keydown', function(e) {
+
+    if (
+        e.key === 'Escape' &&
+        appearanceModal.classList.contains('open')
+    ) {
+
+        closeAppearanceSettings();
+    }
+});
+// ==========================================
+// 胶片相册交互
+// 数据按角色隔离：PHOTOS_KEY = 'photos_a' 或 'photos_b'
+// ==========================================
+
+const PHOTOS_KEY   = 'photos_' + who;
+const FILM_COUNT   = 5;   // 展示5个槽位，循环滚动
+
+// ==========================================
+// 自动读取 CSS 中的胶片尺寸
+// 保证展示区域、裁剪框、保存图片比例一致
+// ==========================================
+
+const filmStripElement = document.getElementById('filmStrip');
+
+const filmStyle = getComputedStyle(filmStripElement);
+
+// 胶片外框宽度
+const FRAME_W = parseFloat(
+    filmStyle.getPropertyValue('--film-frame-width')
+) || 112;
+
+// 照片实际展示高度
+const PHOTO_H = parseFloat(
+    filmStyle.getPropertyValue('--film-photo-height')
+) || 140;
+
+// 上下齿孔各自的高度
+const HOLE_H = parseFloat(
+    filmStyle.getPropertyValue('--film-hole-height')
+) || 13;
+
+// 左右边距
+const filmSideGap = parseFloat(
+    filmStyle.getPropertyValue('--film-side-gap')
+);
+
+const SIDE_GAP = Number.isFinite(filmSideGap)
+    ? filmSideGap
+    : 3;
+
+// 胶片外框总高度
+const FRAME_H = PHOTO_H + HOLE_H * 2;
+
+// 实际照片展示宽度
+const PHOTO_W = FRAME_W - SIDE_GAP * 2;
+
+// 当前正在编辑的槽位索引 (0-4)
+let editingSlotIndex = 0;
+
+// 读取的原始图片DataURL（未裁剪）
+let rawPhotoDataUrl = null;
+
+// 裁剪框在预览图中的位置（相对于 photoPreviewInner）
+let cropX = 0, cropY = 0;
+let cropW = 0, cropH = 0;
+
+// 拖动状态
+let isDraggingCrop = false;
+let dragStartX = 0, dragStartY = 0;
+let cropStartX = 0, cropStartY = 0;
+
+// 压缩质量
+let photoQuality = 0.7;
+
+// 预览图实际渲染尺寸
+let previewNaturalW = 0, previewNaturalH = 0;
+let previewRenderW  = 0, previewRenderH  = 0;
+
+
+// ——————————————————————————————
+// 读取已保存的照片数组
+// ——————————————————————————————
+function loadPhotos() {
+    try {
+        return JSON.parse(localStorage.getItem(PHOTOS_KEY) || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+// ——————————————————————————————
+// 保存照片数组
+// ——————————————————————————————
+function savePhotos(arr) {
+    try {
+
+        localStorage.setItem(
+            PHOTOS_KEY,
+            JSON.stringify(arr)
+        );
+
+        return true;
+
+    } catch (e) {
+
+        showToast('保存失败，请检查存储空间');
+
+        return false;
+    }
+}
+
+
+// ——————————————————————————————
+// 生成一个胶片帧的 HTML 字符串
+// ——————————————————————————————
+function buildHolesHtml() {
+    return '<div class="film-hole"></div>'.repeat(5);
+}
+
+function buildFrameHtml(slotIndex, photoDataUrl) {
+    const holes = buildHolesHtml();
+    const inner = photoDataUrl
+        ? `<div class="film-frame-slot" data-slot="${slotIndex}">
+               <img class="film-photo-img" src="${photoDataUrl}" alt="">
+               <div class="film-photo-hover">
+                   <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+               </div>
+           </div>`
+        : `<div class="film-frame-slot" data-slot="${slotIndex}">
+               <div class="film-photo-empty">
+                   <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+               </div>
+               <div class="film-photo-hover">
+                   <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+               </div>
+           </div>`;
+    return `<div class="film-frame">
+        <div class="film-strip-top">${holes}</div>
+        ${inner}
+        <div class="film-strip-bottom">${holes}</div>
+    </div>`;
+}
+
+
+// ——————————————————————————————
+// 渲染胶片条（原始5帧 + 复制5帧 实现无缝循环）
+// ——————————————————————————————
+function renderFilmStrip() {
+    const photos = loadPhotos();
+    const strip  = document.getElementById('filmStrip');
+    if (!strip) return;
+
+    let html = '';
+    // 原始组
+    for (let i = 0; i < FILM_COUNT; i++) {
+        html += buildFrameHtml(i, photos[i] || null);
+    }
+    // 复制组（用于无缝循环，slot index相同，点击也会触发同一个槽位）
+    for (let i = 0; i < FILM_COUNT; i++) {
+        html += buildFrameHtml(i, photos[i] || null);
+    }
+    strip.innerHTML = html;
+
+    // 重新绑定点击
+    strip.querySelectorAll('.film-frame-slot').forEach(slot => {
+        slot.addEventListener('click', function () {
+            openPhotoModal(parseInt(this.dataset.slot));
+        });
+    });
+}
+
+// 初始渲染
+renderFilmStrip();
+
+
+// ==========================================
+// 新版相册编辑功能
+// 支持直接更换照片、裁剪、取消和保存
+// ==========================================
+
+// 获取相册弹窗相关元素
+const photoModal = document.getElementById('photoModal');
+
+const photoModalBox =
+    photoModal.querySelector('.modal-box');
+
+const photoFileInput =
+    document.getElementById('photoFileInput');
+
+const photoReplaceBtn =
+    document.getElementById('photoReplaceBtn');
+
+const photoReplaceText =
+    document.getElementById('photoReplaceText');
+
+const photoRemoveBtn =
+    document.getElementById('photoRemoveBtn');
+
+const photoCancelBtn =
+    document.getElementById('photoCancelBtn');
+
+const photoConfirmBtn =
+    document.getElementById('photoConfirmBtn');
+
+const photoModalBtns =
+    document.getElementById('photoModalBtns');
+
+const photoPreviewImg =
+    document.getElementById('photoPreviewImg');
+
+const photoFullPreview =
+    document.getElementById('photoFullPreview');
+
+const cropSel =
+    document.getElementById('cropSelector');
+
+// 当前槽位是否已有保存过的照片
+let hasSavedPhoto = false;
+
+// 当前预览区域是否已加载图片
+let photoPreviewReady = false;
+
+// 防止异步读取图片时发生冲突
+let photoTaskId = 0;
+
+// 当前是否正在处理图片
+let photoBusy = false;
+
+
+// ==========================================
+// 一、更新弹窗按钮状态
+// ==========================================
+
+function updatePhotoButtons() {
+
+    // 只有已经保存过照片的槽位才显示删除按钮
+    photoRemoveBtn.style.display =
+        hasSavedPhoto ? '' : 'none';
+
+    // 根据按钮数量自动切换排列
+    photoModalBtns.classList.toggle(
+        'no-photo',
+        !hasSavedPhoto
+    );
+
+    // 根据当前图片状态切换文字
+    photoReplaceText.textContent =
+        photoPreviewReady || hasSavedPhoto
+            ? '更换照片'
+            : '选择照片';
+
+    // 正在加载图片时暂时禁用操作按钮
+    photoConfirmBtn.disabled =
+        photoBusy || !photoPreviewReady;
+
+    photoReplaceBtn.disabled = photoBusy;
+
+    photoRemoveBtn.disabled = photoBusy;
+}
+
+
+// ==========================================
+// 二、打开照片编辑弹窗
+// ==========================================
+
+function openPhotoModal(slotIndex) {
+
+    // 使旧图片加载任务失效
+    photoTaskId++;
+
+    editingSlotIndex = slotIndex;
+
+    photoQuality = 0.7;
+    photoBusy = false;
+
+    clearPhotoPreview();
+
+    // 重置图片质量为M
+    document.querySelectorAll(
+        '#photoCompressOpts .compress-opt'
+    ).forEach(opt => {
+
+        opt.classList.toggle(
+            'selected',
+            opt.dataset.quality === '0.7'
+        );
+    });
+
+    // 设置当前照片编号
+    document.getElementById(
+        'photoModalSlotTitle'
+    ).textContent =
+        '第 ' + (slotIndex + 1) + ' 张照片';
+
+    // 读取当前槽位已经保存的照片
+    const photos = loadPhotos();
+
+    const existing = photos[slotIndex] || null;
+
+    hasSavedPhoto = Boolean(existing);
+
+    // 先打开弹窗，确保可以正确测量预览区
+    photoModal.classList.add('open');
+
+    photoModalBox.scrollTop = 0;
+
+    updatePhotoButtons();
+
+    if (existing) {
+
+        // 已有照片，直接加载预览
+        loadRawIntoPreview(existing);
+
+    } else {
+
+        // 空白胶片，直接打开系统相册
+        choosePhotoFile();
+    }
+}
+
+
+// ==========================================
+// 三、打开系统相册选择图片
+// ==========================================
+
+function choosePhotoFile() {
+
+    if (photoBusy) return;
+
+    // 清空文件输入值
+    // 允许重复选择同一张图片
+    photoFileInput.value = '';
+
+    photoFileInput.click();
+}
+
+
+// ==========================================
+// 四、点击更换照片
+// 不删除已有照片，不关闭弹窗
+// ==========================================
+
+photoReplaceBtn.addEventListener('click', function() {
+
+    choosePhotoFile();
+});
+
+
+// ==========================================
+// 五、清空临时预览
+// 不影响本地已经保存的照片
+// ==========================================
+
+function clearPhotoPreview() {
+
+    photoPreviewImg.removeAttribute('src');
+
+    photoPreviewImg.style.width = '';
+    photoPreviewImg.style.height = '';
+
+    cropSel.style.display = 'none';
+
+    rawPhotoDataUrl = null;
+
+    photoPreviewReady = false;
+
+    isDraggingCrop = false;
+
+    cropX = 0;
+    cropY = 0;
+    cropW = 0;
+    cropH = 0;
+
+    previewNaturalW = 0;
+    previewNaturalH = 0;
+
+    previewRenderW = 0;
+    previewRenderH = 0;
+
+    photoFullPreview.scrollTop = 0;
+    photoFullPreview.scrollLeft = 0;
+}
+
+
+// ==========================================
+// 六、将图片加载到预览区
+// 自动重新计算裁剪框
+// ==========================================
+
+function loadRawIntoPreview(dataUrl) {
+
+    const taskId = ++photoTaskId;
+
+    photoBusy = true;
+
+    updatePhotoButtons();
+
+    const tmpImg = new Image();
+
+    tmpImg.onload = function() {
+
+        // 如果弹窗已经关闭或切换照片
+        // 不再处理这次加载
+        if (taskId !== photoTaskId) return;
+
+        if (!photoModal.classList.contains('open')) {
+            return;
+        }
+
+        // 确认图片有效
+        if (!tmpImg.naturalWidth || !tmpImg.naturalHeight) {
+
+            photoBusy = false;
+
+            updatePhotoButtons();
+
+            showToast('图片尺寸异常，请重新选择');
+
+            return;
+        }
+
+        // 图片成功加载后才替换临时预览
+        rawPhotoDataUrl = dataUrl;
+
+        isDraggingCrop = false;
+
+        previewNaturalW = tmpImg.naturalWidth;
+        previewNaturalH = tmpImg.naturalHeight;
+
+        // 读取预览区宽度
+        const boxW = photoFullPreview.clientWidth || 320;
+
+        // 等比例计算图片预览尺寸
+        previewRenderW = boxW;
+
+        previewRenderH =
+            previewNaturalH * boxW / previewNaturalW;
+
+        // 更新图片预览
+        photoPreviewImg.src = dataUrl;
+
+        photoPreviewImg.style.width =
+            previewRenderW + 'px';
+
+        photoPreviewImg.style.height =
+            previewRenderH + 'px';
+
+        // 自动匹配长方形胶片比例
+        const ratio = PHOTO_W / PHOTO_H;
+
+        // 计算最大裁剪框
+        cropW = Math.min(
+            previewRenderW,
+            previewRenderH * ratio
+        );
+
+        cropH = cropW / ratio;
+
+        // 默认居中
+        cropX = Math.max(
+            0,
+            (previewRenderW - cropW) / 2
+        );
+
+        cropY = Math.max(
+            0,
+            (previewRenderH - cropH) / 2
+        );
+
+        // 应用裁剪框
+        applyCropSelector();
+
+        cropSel.style.display = '';
+
+        // 更换照片后，预览区域自动定位到裁剪框中心
+        photoFullPreview.scrollLeft = 0;
+
+        photoFullPreview.scrollTop = Math.max(
+            0,
+            cropY + cropH / 2
+            - photoFullPreview.clientHeight / 2
+        );
+
+        photoPreviewReady = true;
+        photoBusy = false;
+
+        updatePhotoButtons();
+    };
+
+    tmpImg.onerror = function() {
+
+        if (taskId !== photoTaskId) return;
+
+        photoBusy = false;
+
+        updatePhotoButtons();
+
+        // 加载失败时保留上一张有效预览
+        showToast('图片加载失败，请重新选择');
+    };
+
+    tmpImg.src = dataUrl;
+}
+
+
+// ==========================================
+// 七、将裁剪框坐标应用到页面
+// ==========================================
+
+function applyCropSelector() {
+
+    cropSel.style.left = cropX + 'px';
+
+    cropSel.style.top = cropY + 'px';
+
+    cropSel.style.width = cropW + 'px';
+
+    cropSel.style.height = cropH + 'px';
+}
+
+
+// ==========================================
+// 八、裁剪框拖动
+// 同时兼容手机和电脑
+// ==========================================
+
+cropSel.addEventListener('pointerdown', function(e) {
+
+    if (photoBusy || !photoPreviewReady) return;
+
+    if (e.button !== 0) return;
+
+    e.preventDefault();
+
+    isDraggingCrop = true;
+
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+
+    cropStartX = cropX;
+    cropStartY = cropY;
+
+    if (cropSel.setPointerCapture) {
+
+        cropSel.setPointerCapture(e.pointerId);
+    }
+});
+
+
+cropSel.addEventListener('pointermove', function(e) {
+
+    if (!isDraggingCrop || photoBusy) return;
+
+    e.preventDefault();
+
+    const dx = e.clientX - dragStartX;
+
+    const dy = e.clientY - dragStartY;
+
+    // 计算新的裁剪框位置
+    let nx = cropStartX + dx;
+    let ny = cropStartY + dy;
+
+    // 保证裁剪框不会移动到图片外面
+    nx = Math.max(
+        0,
+        Math.min(nx, previewRenderW - cropW)
+    );
+
+    ny = Math.max(
+        0,
+        Math.min(ny, previewRenderH - cropH)
+    );
+
+    cropX = nx;
+    cropY = ny;
+
+    applyCropSelector();
+});
+
+
+function stopCropDragging() {
+
+    isDraggingCrop = false;
+}
+
+cropSel.addEventListener(
+    'pointerup',
+    stopCropDragging
+);
+
+cropSel.addEventListener(
+    'pointercancel',
+    stopCropDragging
+);
+
+cropSel.addEventListener(
+    'lostpointercapture',
+    stopCropDragging
+);
+
+
+// ==========================================
+// 九、读取新选择的图片
+// 保留旧照片，直到用户确认保存
+// ==========================================
+
+photoFileInput.addEventListener('change', function(e) {
+
+    const file = e.target.files[0];
+
+    // 用户取消系统相册选择
+    // 保留当前预览和原有照片
+    if (!file) return;
+
+    if (!photoModal.classList.contains('open')) {
+        return;
+    }
+
+    if (file.type && !file.type.startsWith('image/')) {
+
+        showToast('请选择图片文件');
+
+        this.value = '';
+
+        return;
+    }
+
+    const taskId = ++photoTaskId;
+
+    photoBusy = true;
+
+    updatePhotoButtons();
+
+    const reader = new FileReader();
+
+    reader.onload = function(ev) {
+
+        if (taskId !== photoTaskId) return;
+
+        if (!photoModal.classList.contains('open')) {
+            return;
+        }
+
+        // 只更新弹窗预览
+        // 暂时不覆盖原来保存的照片
+        loadRawIntoPreview(ev.target.result);
+    };
+
+    reader.onerror = function() {
+
+        if (taskId !== photoTaskId) return;
+
+        photoBusy = false;
+
+        updatePhotoButtons();
+
+        showToast('图片读取失败，请重新选择');
+    };
+
+    reader.readAsDataURL(file);
+
+    // 支持再次选择同一张图片
+    this.value = '';
+});
+
+
+// ==========================================
+// 十、相册图片质量切换
+// 与壁纸压缩选项相互独立
+// ==========================================
+
+document.querySelectorAll(
+    '#photoCompressOpts .compress-opt'
+).forEach(opt => {
+
+    opt.addEventListener('click', function() {
+
+        if (photoBusy) return;
+
+        document.querySelectorAll(
+            '#photoCompressOpts .compress-opt'
+        ).forEach(item => {
+
+            item.classList.remove('selected');
+        });
+
+        this.classList.add('selected');
+
+        photoQuality = parseFloat(
+            this.dataset.quality
+        );
+    });
+});
+
+
+// ==========================================
+// 十一、确认保存照片
+// 裁剪 + 压缩 + 更新对应胶片
+// ==========================================
+
+photoConfirmBtn.addEventListener('click', function() {
+
+    if (photoBusy) return;
+
+    if (!rawPhotoDataUrl || !photoPreviewReady) {
+
+        showToast('请先选择照片');
+
+        return;
+    }
+
+    const taskId = ++photoTaskId;
+
+    // 记录当前编辑的槽位
+    const slotIndex = editingSlotIndex;
+
+    // 记录是否正在替换已有照片
+    const wasSaved = hasSavedPhoto;
+
+    photoBusy = true;
+
+    isDraggingCrop = false;
+
+    updatePhotoButtons();
+
+    const srcImg = new Image();
+
+    srcImg.onload = function() {
+
+        if (taskId !== photoTaskId) return;
+
+        try {
+
+            // 计算预览图与原始图片之间的缩放比例
+            const scaleX =
+                previewNaturalW / previewRenderW;
+
+            const scaleY =
+                previewNaturalH / previewRenderH;
+
+            // 将裁剪框映射回原始图片
+            const srcX = cropX * scaleX;
+
+            const srcY = cropY * scaleY;
+
+            const srcW = cropW * scaleX;
+
+            const srcH = cropH * scaleY;
+
+            // 保持原来的长方形照片比例
+            // 当前尺寸为212 × 280像素
+            const outW = Math.round(PHOTO_W * 2);
+
+            const outH = Math.round(PHOTO_H * 2);
+
+            const canvas =
+                document.createElement('canvas');
+
+            canvas.width = outW;
+
+            canvas.height = outH;
+
+            const ctx = canvas.getContext('2d');
+
+            if (!ctx) {
+
+                throw new Error('无法处理图片');
+            }
+
+            // 高质量缩放
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // 防止透明PNG转为JPEG后背景变黑
+            ctx.fillStyle = '#FFFFFF';
+
+            ctx.fillRect(0, 0, outW, outH);
+
+            // 绘制裁剪区域
+            ctx.drawImage(
+                srcImg,
+                srcX,
+                srcY,
+                srcW,
+                srcH,
+                0,
+                0,
+                outW,
+                outH
+            );
+
+            // 按照用户选择的质量压缩
+            const result = canvas.toDataURL(
+                'image/jpeg',
+                photoQuality
+            );
+
+            if (!result.startsWith('data:image/jpeg')) {
+
+                throw new Error('图片转换失败');
+            }
+
+            // 读取之前已经保存的照片
+            const photos = loadPhotos();
+
+            // 仅替换当前编辑的照片
+            photos[slotIndex] = result;
+
+            // 保存成功后再刷新胶片
+            if (!savePhotos(photos)) {
+
+                photoBusy = false;
+
+                updatePhotoButtons();
+
+                return;
+            }
+
+            renderFilmStrip();
+
+            closePhotoModal();
+
+            showToast(
+                wasSaved
+                    ? '照片已更新'
+                    : '照片已保存'
+            );
+
+        } catch (error) {
+
+            photoBusy = false;
+
+            updatePhotoButtons();
+
+            showToast('图片处理失败，请重新选择');
+        }
+    };
+
+    srcImg.onerror = function() {
+
+        if (taskId !== photoTaskId) return;
+
+        photoBusy = false;
+
+        updatePhotoButtons();
+
+        showToast('图片处理失败');
+    };
+
+    srcImg.src = rawPhotoDataUrl;
+});
+
+
+// ==========================================
+// 十二、删除已经保存的照片
+// ==========================================
+
+photoRemoveBtn.addEventListener('click', function() {
+
+    if (photoBusy || !hasSavedPhoto) return;
+
+    const photos = loadPhotos();
+
+    // 仅删除当前槽位的照片
+    photos[editingSlotIndex] = null;
+
+    if (!savePhotos(photos)) return;
+
+    renderFilmStrip();
+
+    closePhotoModal();
+
+    showToast('照片已删除');
+});
+
+
+// ==========================================
+// 十三、关闭照片编辑弹窗
+// 放弃没有确认保存的修改
+// ==========================================
+
+function closePhotoModal() {
+
+    // 取消尚未完成的图片处理任务
+    photoTaskId++;
+
+    photoModal.classList.remove('open');
+
+    photoBusy = false;
+
+    hasSavedPhoto = false;
+
+    photoFileInput.value = '';
+
+    clearPhotoPreview();
+
+    updatePhotoButtons();
+}
+
+
+// ==========================================
+// 十四、点击取消
+// 不会覆盖之前保存的照片
+// ==========================================
+
+photoCancelBtn.addEventListener('click', function() {
+
+    closePhotoModal();
+});
+
+
+// ==========================================
+// 十五、点击弹窗外部关闭
+// ==========================================
+
+photoModal.addEventListener('click', function(e) {
+
+    if (e.target === this) {
+
+        closePhotoModal();
+    }
+});
+
+
+// ==========================================
+// 十六、电脑端按ESC关闭照片弹窗
+// ==========================================
+
+document.addEventListener('keydown', function(e) {
+
+    if (
+        e.key === 'Escape' &&
+        photoModal.classList.contains('open')
+    ) {
+
+        closePhotoModal();
+    }
+});
+</script>
+</body>
+</html>
